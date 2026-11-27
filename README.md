@@ -47,6 +47,20 @@ Around that loop:
   pushed back automatically after each workout. The app offers to install itself (home screen / desktop), and on
   iPhone shows how to add it to the Home Screen, which iOS requires for notifications. Asked once after the first fight.
 
+## Lifetime access ($34)
+
+One payment unlocks the paid part for good. It is **off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and no prices or locks show. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free**: personal play (guests too): do squats, catch Common and Rare monsters in every habitat.
+- **Lifetime**: the full monster set (Epic and Legendary monsters) and the Epic / Legendary lures that call them.
+  Monsters already caught stay in the collection.
+- Code: `server_code/Lifetime.py` + `client_code/lifetime.py` (shared, do not edit here), wording in
+  `server_code/lifetime_config.py`. `Components/Arena.start` tells the engine `PF.setFullSet(lifetime.unlocked())`;
+  pf.js `spawnMonster` caps the rarity at Rare when it is false. Shop gates buying / arming the Epic and Legendary
+  lures. The game runs on the device (progress syncs as a merge), so there is no server-side check.
+  Buy: Me, Account, "Lifetime access". Admin (feedback inbox), "Lifetime sales ($34)".
+
 ## Code layout
 
 PoundFighter is a native Anvil Forms app (Python Forms with HTML templates, one layout, custom components,

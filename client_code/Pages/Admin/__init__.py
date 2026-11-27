@@ -19,6 +19,11 @@ class Admin(AdminTemplate):
         self.items_panel.add_event_handler("x-changed", self._load)
         self._load()
 
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
     def _load(self, **event_args):
         self.message.visible = False
         try:

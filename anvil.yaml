@@ -1,36 +1,5 @@
 allow_embedding: false
 db_schema:
-  error_log:
-    client: none
-    columns:
-    - admin_ui: {order: 0, width: 200}
-      name: when
-      type: datetime
-    - admin_ui: {order: 1, width: 120}
-      name: source
-      type: string
-    - admin_ui: {order: 2, width: 160}
-      name: kind
-      type: string
-    - admin_ui: {order: 3, width: 300}
-      name: message
-      type: string
-    - admin_ui: {order: 4, width: 300}
-      name: traceback
-      type: string
-    - admin_ui: {order: 5, width: 200}
-      name: page
-      type: string
-    - admin_ui: {order: 6, width: 120}
-      name: session
-      type: string
-    - admin_ui: {order: 7, width: 200}
-      name: user
-      target: users
-      type: link_single
-    indexes: []
-    server: full
-    title: Error log
   app_settings:
     client: none
     columns:
@@ -46,6 +15,53 @@ db_schema:
       type: simpleObject
     server: full
     title: App Settings
+  error_log:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: when
+      type: datetime
+    - admin_ui:
+        order: 1
+        width: 120
+      name: source
+      type: string
+    - admin_ui:
+        order: 2
+        width: 160
+      name: kind
+      type: string
+    - admin_ui:
+        order: 3
+        width: 300
+      name: message
+      type: string
+    - admin_ui:
+        order: 4
+        width: 300
+      name: traceback
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: page
+      type: string
+    - admin_ui:
+        order: 6
+        width: 120
+      name: session
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: user
+      target: users
+      type: link_single
+    indexes: []
+    server: full
+    title: Error log
   feedback:
     client: none
     columns:
@@ -92,6 +108,63 @@ db_schema:
       type: string
     server: full
     title: Feedback
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: user
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 220
+      name: email
+      type: string
+    - admin_ui:
+        order: 2
+        width: 110
+      name: status
+      type: string
+    - admin_ui:
+        order: 3
+        width: 90
+      name: amount
+      type: number
+    - admin_ui:
+        order: 4
+        width: 70
+      name: currency
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: session
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: payment_intent
+      type: string
+    - admin_ui:
+        order: 7
+        width: 180
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 8
+        width: 180
+      name: updated
+      type: datetime
+    - admin_ui:
+        order: 9
+        width: 220
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   progress:
     client: none
     columns:
@@ -225,9 +298,10 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: "Micro workouts for your workday, turned into a monster-collecting game: do reps in bed, at your desk or standing, count them by voice, and capture 36 monsters."
-  logo_img: "asset:poundfighter.png"
-  title: "PoundFighter: micro workouts as a monster-collecting game"
+  description: 'Micro workouts for your workday, turned into a monster-collecting game: do reps in bed, at your desk or standing,
+    count them by voice, and capture 36 monsters.'
+  logo_img: asset:poundfighter.png
+  title: 'PoundFighter: micro workouts as a monster-collecting game'
 name: PoundFighter
 native_deps:
   head_html: |
@@ -313,7 +387,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=eaf098e65d">
     <script src="_/theme/app-kit.js?v=67b7b8354e"></script>
     <script src="_/theme/app/js/ark-music.js?v=4ee0f1e082"></script>
-    <script type="module" src="_/theme/app/js/pf.js?v=91d97bbe93"></script>
+    <script type="module" src="_/theme/app/js/pf.js?v=288959c20c"></script>
 package_name: PoundFighter
 runtime_options:
   client_version: '3'

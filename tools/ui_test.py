@@ -134,7 +134,7 @@ def main():
     promoter = subprocess.Popen([sys.executable.replace("pythonw", "python"), str(ROOT / "tools" / "ui" / "promote.py"),
                                  "ws://localhost:%d/_/uplink" % PORT, UPLINK_KEY], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for script, window in (("smoke.js", "1280,1000"), ("smoke.js", "390,844"), ("a11y.js", "1280,1000"),
-                           ("design.js", "1280,1000"), ("design.js", "390,844")):
+                           ("design.js", "1280,1000"), ("design.js", "390,844"), ("lifetime.js", "1280,1000")):
         if (only and script != only) or (not only and script != "smoke.js"):
             continue
         text = drive(script, window, out / (script.replace(".js", "") + ("-phone" if window.startswith("390") else "")))

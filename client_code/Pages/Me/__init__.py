@@ -3,7 +3,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import MeTemplate
-from ... import auth, pf, reminders, router, state
+from ... import auth, lifetime, pf, reminders, router, state
 
 
 def _hour(h):
@@ -57,6 +57,7 @@ class Me(MeTemplate):
             self.dom_nodes["email"].textContent = me.get("email") or ""
             self.admin_tag.visible = bool(me.get("is_admin"))
             self.inbox_link.visible = bool(me.get("is_admin"))
+            self.lifetime_button.visible = lifetime.gate_on()   # hidden while there is no Stripe key (everything free)
             self._draw_sync()
         self.stats_panel.items = d["stats"]
         self.badges_panel.items = d["badges"]
@@ -142,6 +143,10 @@ class Me(MeTemplate):
     @handle("retry_button", "click")
     def retry_button_click(self, **event_args):
         pf.sync_now()
+
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        lifetime.offer()
 
     @handle("password_button", "click")
     def password_button_click(self, **event_args):

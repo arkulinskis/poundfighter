@@ -17,6 +17,8 @@ if state.me():
     legal.refresh_soon()
 pf.start()
 reminders.start()
+from . import lifetime  # $34 lifetime gate: free until the App Secret stripe_secret_key is set
+lifetime.handle_return()
 router.start()
 if state.me():
     window.setTimeout(pf.sync_now, 300)

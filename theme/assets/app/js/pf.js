@@ -558,8 +558,14 @@ function rollRarity(min = 'common') {
   return allowed[allowed.length - 1];
 }
 
+// $34 lifetime access (client_code/lifetime.py): Epic and Legendary monsters are part of the full set. Components/Arena
+// sets this before each fight (PF.setFullSet); it stays true while the gate is off (no Stripe key), so nothing changes.
+let fullSet = true;
+const FREE_TOP = 'rare';
+
 function spawnMonster(habitat, minRarity) {
-  const rarity = rollRarity(minRarity);
+  let rarity = rollRarity(minRarity);
+  if (!fullSet && D.RARITY_ORDER.indexOf(rarity) > D.RARITY_ORDER.indexOf(FREE_TOP)) rarity = FREE_TOP;
   const pool = D.MONSTERS.filter((m) => m.habitat === habitat && m.rarity === rarity);
   // Monsters you haven't caught yet show up more often
   const weighted = pool.flatMap((m) => (S.caught[m.id] ? [m] : [m, m, m]));
@@ -1597,6 +1603,7 @@ window.PF = {
   recalibrate: () => detector.recalibrate(),
   // Not awaited: the mic may take a while to answer (or ask for permission); the countdown starts once it has
   fightStart: (el, pos) => { if (!D.POSITIONS[pos]) return false; fightStart(el, pos); return true; },
+  setFullSet: (v) => { fullSet = !!v; return true; },   // $34 lifetime: false = no Epic / Legendary spawns
   fightStop,
   inFight: () => !!session,
   // Share your catch: warmShare when a Summary / Monster dialog opens (returns at once), shareCard inside the tap

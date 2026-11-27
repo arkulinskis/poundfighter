@@ -85,6 +85,10 @@ Fixed / Won't fix, admin_note), `push_subscriptions`, `app_settings`.
   safe in store.js and `merge_progress`.
 - **New server call:** a callable in ServerModule.py (check `anvil.users.get_user()` and admin where needed), called
   from Python with `state.call(...)` (not from the engine).
+- **New paid feature ($34 lifetime):** in a Form handler `if not lifetime.gate("Feature"): return`
+  (`from ... import lifetime`); for engine behaviour pass `lifetime.unlocked()` into pf.js the way Arena does
+  (`PF.setFullSet`); a server callable checks `Lifetime.unlocked(user)`. List it in server_code/lifetime_config.py `PAID`.
+  Gate off (no `stripe_secret_key`) = everything free, unchanged.
 - **New page:** template-forms recipe; add the address to tools/ui/smoke.js.
 
 ## Streak, Meeting mode, Share card (2026-11-20)

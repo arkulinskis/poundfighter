@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ArenaTemplate
-from ... import pf
+from ... import lifetime, pf
 
 
 class Arena(ArenaTemplate):
@@ -22,6 +22,7 @@ class Arena(ArenaTemplate):
         self._pos = value or ""
 
     def start(self):
+        pf.engine().setFullSet(lifetime.unlocked())   # $34 lifetime: Epic / Legendary spawns (always True while off)
         return bool(pf.engine().fightStart(self.dom_nodes["stage"], self._pos))
 
     def stop(self):

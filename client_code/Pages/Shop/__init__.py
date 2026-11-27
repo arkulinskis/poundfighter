@@ -1,7 +1,9 @@
 from anvil import *
 
 from ._anvil_designer import ShopTemplate
-from ... import pf, router, state
+from ... import lifetime, pf, router, state
+
+FULL_SET_LURES = ("lure-epic", "lure-legendary")   # $34 lifetime: they call Epic / Legendary monsters
 
 
 class Shop(ShopTemplate):
@@ -38,11 +40,15 @@ class Shop(ShopTemplate):
         state.refocus(panel, key)
 
     def _buy(self, lure_id, **event_args):
+        if lure_id in FULL_SET_LURES and not lifetime.gate("The full monster set"):
+            return
         key = state.focus_key()
         pf.act("buyLure", lure_id)
         self._after(self.lures_panel, key)
 
     def _arm(self, lure_id, **event_args):
+        if lure_id in FULL_SET_LURES and not lifetime.gate("The full monster set"):
+            return
         key = state.focus_key()
         pf.act("armLure", lure_id)
         self._after(self.lures_panel, key)

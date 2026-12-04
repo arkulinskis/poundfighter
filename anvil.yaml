@@ -387,7 +387,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=eaf098e65d">
     <script src="_/theme/app-kit.js?v=67b7b8354e"></script>
     <script src="_/theme/app/js/ark-music.js?v=4ee0f1e082"></script>
-    <script type="module" src="_/theme/app/js/pf.js?v=288959c20c"></script>
+    <script type="module" src="_/theme/app/js/pf.js?v=5e0374f95f"></script>
 package_name: PoundFighter
 runtime_options:
   client_version: '3'

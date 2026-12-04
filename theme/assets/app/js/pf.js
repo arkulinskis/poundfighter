@@ -67,13 +67,13 @@ function applySettings() {
 // ---------- Music: real tracks streamed by ArkMusic (ark-music.js, from APP_MAKER/media) ----------
 // Never while the mic counts reps or is being tuned: it would hear the music and count it as reps.
 // Never in meeting mode either (a silent session, its results, and the hush after it).
-const MUSIC = { menu: ['cosmic', 'dont-stress-out'], fight: ['how-do-you-love'], summary: ['nailed-it', 'cosmic'] };
+const MUSIC = { menu: ['cosmic', 'dont-stress-out', 'game-on-astronic', 'the-game-is-on'], fight: ['how-do-you-love', 'big-game', 'vortex', 'game-on-leo'], summary: ['nailed-it', 'paving-a-way', 'cosmic'] };
 function syncMusic() {
   const M = window.ArkMusic;
   if (!M) return;
   M.enabled(S.settings.music !== false);
   if (micTest || route === 'admin' || hushed()) return M.stop(0.3);
-  if (route === 'fight') return session && session.mic ? M.stop(0.3) : M.play(MUSIC.fight, { volume: 0.5 });
+  if (route === 'fight') return session && session.mic ? M.stop(0.3) : M.play(MUSIC.fight, { volume: 0.5, shuffle: true });
   if (route === 'summary') return lastSummary && lastSummary.silent ? M.stop(0.3) : M.play(MUSIC.summary, { volume: 0.45 });
   M.play(MUSIC.menu, { volume: 0.4, shuffle: true });
 }

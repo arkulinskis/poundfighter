@@ -152,8 +152,15 @@ class Me(MeTemplate):
     def sign_out_button_click(self, **event_args):
         if confirm("Your progress is saved in your account. This device will start fresh until you sign in again.",
                    title="Sign out?", buttons=[("Stay signed in", False), ("Sign out", True)], role="app-dialog"):
+            # Signing out wipes this device's copy: make sure the last save reached the account first.
+            pf.sync_now()
+            err = pf.SYNC["error"] or ("A save is still running." if pf.SYNC["busy"] else "")
+            if err and not confirm("Your latest progress could not be saved to your account (%s). If you sign out "
+                                   "now, this device's unsaved progress is lost." % err, title="Sign out anyway?",
+                                   buttons=[("Stay signed in", False), ("Sign out anyway", True)], role="app-dialog"):
+                return
             auth.sign_out()
-            state.toast("Signed out. Your progress is safe in your account.")
+            state.toast("Signed out." if err else "Signed out. Your progress is safe in your account.")
             router.refresh_page()
 
     # ---------------------------------------------------------------- reminders

@@ -252,7 +252,7 @@ native_deps:
       window.addEventListener('load', keep);
     })();
     </script>
-    <script src="_/theme/legal-kit.js?v=176d2d14ac"></script>
+    <script src="_/theme/legal-kit.js?v=2a0286e477"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/poundfighter.json and run seo.py, not here) -->
     <link rel="canonical" href="https://poundfighter.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">

@@ -87,7 +87,8 @@ class Home(HomeTemplate):
 
     def _key(self, event):
         """The space bar squeezes too, unless something on the page has the keyboard."""
-        tag = str(event.target.tagName) if event.target else ""
+        el = window.document.activeElement
+        tag = str(el.tagName) if el else ""
         if event.code == "Space" and tag == "BODY" and self._mode == "hide" and not event.repeat:
             event.preventDefault()
             pf.engine().warmHit("tap")

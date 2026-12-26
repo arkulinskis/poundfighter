@@ -434,12 +434,12 @@ native_deps:
       window.PFReady = new Promise(function (resolve) { window.__pfReady = resolve; });
     </script>
     <link rel="stylesheet" href="_/theme/icons.css?v=ceb4f2b641">
-    <script defer src="_/theme/pf-nd.js?v=0372afc08c"></script>
+    <script defer src="_/theme/pf-nd.js?v=d530663f6e"></script>
     <link rel="stylesheet" href="_/theme/app.css?v=eaf098e65d">
-    <link rel="stylesheet" href="_/theme/pf-new.css?v=213d26bb0e">
+    <link rel="stylesheet" href="_/theme/pf-new.css?v=9e2569e373">
     <script src="_/theme/app-kit.js?v=b01bed86f8"></script>
     <script src="_/theme/app/js/ark-music.js?v=4ee0f1e082"></script>
-    <script type="module" src="_/theme/app/js/pf.js?v=2cb8ee58fe"></script>
+    <script type="module" src="_/theme/app/js/pf.js?v=b341710be4"></script>
 package_name: PoundFighter
 runtime_options:
   client_version: '3'

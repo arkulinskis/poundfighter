@@ -161,7 +161,7 @@
       } else {
         var rest = s.mode === 'rest', S = [[0.1, 0, 0.55, 2.3], [-1.75, 0, 0.35, 1.8], [1.95, 0, 0.4, 1.9], [3.6, 0, 0.1, 1.6], [-2.95, 2.01, -2.05, 1.2], [-1.75, 2.01, -2.05, 1.2], [1.1, 1.8, -2.1, 1.25], [2.4, 1.8, -2.1, 1.2], [-3.5, 3.31, -2.05, 1.1], [-2.5, 3.31, -2.05, 1.1], [-1.5, 3.31, -2.05, 1.1], [4.75, 0, 0.7, 1.35]];
         s.monsters.slice(0, S.length).forEach(function (m, i) { var q = S[i], g = monster(m.id, q[3], q[0], q[1], q[2], rest); actors.push(g); if (rest) g.children[0].rotation.z = (i % 2 ? 1 : -1) * 0.16; ctx.pickables.push(g); });
-        plant(room, 0.85).position.set(-3.0, 0, 0.95); mug(room).position.set(1.1, 0, 1.45);
+        plant(room, 0.85).position.set(-3.0, 0, 0.95); mug(room).position.set(2.8, 0, 1.6);
         if (rest) { var zt = canvasTex(64, 64, function (c) { c.font = '700 54px Rubik, sans-serif'; c.fillStyle = '#ffe9c9'; c.textAlign = 'center'; c.fillText('z', 32, 48); }); actors.slice(0, 5).forEach(function (g, i) { for (var k = 0; k < 2; k++) { var z = mesh(new T.PlaneGeometry(0.4, 0.4), new T.MeshBasicMaterial({ map: zt, transparent: true, depthWrite: false }), 0, 0, 0.4); z.userData = { g: g, o: i * 0.37 + k * 0.5, s: g.userData.card.geometry.parameters.width }; zeds.push(z); } }); }
       }
     }

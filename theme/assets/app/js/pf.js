@@ -633,7 +633,9 @@ function rollRarity(min = 'common') {
 
 function spawnMonster(habitat, minRarity) {
   const rarity = rollRarity(minRarity);
-  const pool = D.MONSTERS.filter((m) => m.habitat === habitat && m.rarity === rarity);
+  const of = (r) => D.MONSTERS.filter((m) => m.habitat === habitat && m.rarity === r);
+  let pool = of(rarity);
+  for (let i = D.RARITY_ORDER.indexOf(rarity) - 1; !pool.length && i >= 0; i--) pool = of(D.RARITY_ORDER[i]); // the rest nook has no Legendary
   // Monsters you haven't caught yet show up more often
   const weighted = pool.flatMap((m) => (S.caught[m.id] ? [m] : [m, m, m]));
   return weighted[Math.floor(Math.random() * weighted.length)];
@@ -1860,6 +1862,7 @@ window.PF = {
   shop: () => J(shop()),
   me: () => J(me()),
   walk: () => J(walkView()),
+  rest: () => J(restView()),
   warmHit: (source) => warmHit(source || 'tap'),
   warmVoice,
   gapsFrom,

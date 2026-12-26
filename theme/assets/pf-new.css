@@ -199,3 +199,10 @@
   html.pf-printing #pf-print { display: block; } html.pf-printing * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: reduce) { .nd-pf-lung { animation: none; } .nd-pf-hp i, .nd-pf-pips i { transition: none; } .ui .nd-pf-squeeze:active { transform: none; } }
+.nd-pf-home .ytp-wrap { width: 100%; }
+.nd-pf-home .m-art.sil .monster-svg { filter: brightness(0) invert(.3); opacity: 1; }
+.nd-pf-sec.nd-pf-ways { padding-block: 20px; }
+@media (min-width: 860px) { .nd-pf-say .nd-pf-lead { max-width: 30ch; } }
+:where(.nd-pf-page > div, .nd-pf-page > anvil-dropzone > div) { display: grid; gap: 16px; }
+.nd-pf-line > .nd-pf-seg { flex: 0 1 420px; min-width: min(100%, 300px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nd-pf-two .nd-pf-line .field { flex: 1 1 110px; }

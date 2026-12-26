@@ -112,7 +112,10 @@
   try {
     // ---- a guest
     await open('#home', /Where are you/);
-    if (qa('.positions .pos-btn').length !== 4) bad.push('#home: expected 4 places to fight (incl. meeting mode)');
+    if (qa('.positions .pos-btn').length !== 5) bad.push('#home: expected 5 places to fight (incl. shared office and meeting)');
+    for (let i = 0; i < 5; i++) { q('.nd-pf-squeeze').click(); await sleep(150); }
+    await until(() => /You got Desk Slug/i.test(q('.nd-pf-say').innerText), 'the first catch under the desk stuff', 8000);
+    log.push('ok   five squeezes uncover the first monster');
     if (!q('.footer, .pf-footer') || !/Submit feedback/.test(q('.pf-footer').innerText) || !/arkvital\.com/.test(q('.pf-footer').innerText)) bad.push('footer links missing');
     await open('#collection', /monsters captured/);
     await open('#collection/office', /Office/);
@@ -122,6 +125,8 @@
     await sleep(300);
     button(/Close/, '.mdetail').click();
     await noModal();
+    await open('#collection/outdoors', /Outdoors/);
+    for (const [h, re] of [['#team', /I have a code/], ['#office', /You will never see/], ['#join/NOPE2345', /No team here/], ['#gaps', /never sent anywhere/], ['#walk', /crossing roads/], ['#rest', /Just rest/], ['#stickers', /Desk Slug/], ['#stickers/starter', /starter sheet/i], ['#organise', /don't run a team/]]) await open(h, re);
     await open('#shop', /Lures/);
     await open('#me', /Settings/);
     button(/^\s*Open\s*$/, '.settings').click();   // Tune the mic
@@ -133,7 +138,7 @@
     await open('#admin', /Settings/, '#me');     // admins only: guests land on Me
     await open('#summary', /Where are you/, '#home');  // no session yet: Home
     await fight();
-    await open('#collection', /1 of 36|monsters captured/);
+    await open('#collection', /monsters captured/);
     await open('#home', /punch card/);
 
     // ---- a new member: the guest progress comes along

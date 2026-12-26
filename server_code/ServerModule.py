@@ -15,6 +15,7 @@ from anvil.tables import app_tables
 from . import push
 
 MAX_PROGRESS_BYTES = 300_000
+REST_KEEP = 60  # rest days kept in a player's progress (store.js: the same number)
 MAX_FEEDBACK_CHARS = 4000
 FEEDBACK_PER_SESSION = 15
 FEEDBACK_STATUSES = ['new', 'reviewing', 'fixed', 'wontfix']
@@ -51,7 +52,7 @@ def change_password(old_password, new_password):
   if not isinstance(new_password, str) or len(new_password) < 8:
     raise ValueError('New password must be at least 8 characters.')
   try:
-    import bcrypt
+    import bcrypt  # ty: ignore[unresolved-import]
   except ImportError:
     raise RuntimeError('ResetByEmail')
   user: Any = anvil.users.get_user()
@@ -86,7 +87,7 @@ def _merge_days(a, b):
       out[key] = x or y
       continue
     d = dict(y)
-    for k in ('reps', 'micReps', 'captures', 'rareCaptures', 'maxCombo', 'sessions'):
+    for k in ('reps', 'micReps', 'captures', 'rareCaptures', 'maxCombo', 'sessions', 'walks', 'teamHits'):
       d[k] = _max_num(x.get(k), y.get(k)) or 0
     d['punches'] = sorted(set(x.get('punches') or []) | set(y.get('punches') or []))[:8]
     d['habitat'] = _merge_max_dict(x.get('habitat'), y.get('habitat'))
@@ -117,11 +118,13 @@ def merge_progress(stored, incoming):
     out[k] = _max_num(a.get(k), b.get(k)) or 0
   for k in ('totals', 'caught', 'lureBought', 'lureUsed'):
     out[k] = _merge_max_dict(a.get(k), b.get(k))
-  for k in ('firstCaught', 'badges', 'shieldDays'):
+  for k in ('firstCaught', 'badges', 'shieldDays', 'restDays', 'bossWins'):
     merged = dict(a.get(k) or {})
     for key, day in (b.get(k) or {}).items():
       merged[key] = min(merged[key], day) if key in merged else day
     out[k] = merged
+  for k in sorted(out['restDays'])[:-REST_KEEP]:
+    del out['restDays'][k]
   sa, sb = a.get('streak') or {}, b.get('streak') or {}
   out['streak'] = sa if (sa.get('last') or '') > (sb.get('last') or '') else (
     sb if (sb.get('last') or '') > (sa.get('last') or '') else
@@ -297,6 +300,15 @@ def push_activity(endpoint):
 
 
 @anvil.server.callable
+def push_rest(endpoint, minutes_left=0):
+  """The player chose to rest today: no nudge before tomorrow (last_active moves to the end of their day)."""
+  row = app_tables.push_subscriptions.get(endpoint=endpoint)
+  if row:
+    row['last_active'] = _now() + timedelta(minutes=max(0, min(1440, int(minutes_left or 0))))
+  return True
+
+
+@anvil.server.callable
 def push_test(endpoint):
   row = app_tables.push_subscriptions.get(endpoint=endpoint)
   if not row:
@@ -350,9 +362,10 @@ def _streak_needs_today(data, local_date):
     last_day = datetime.strptime(last, '%Y-%m-%d').date()
   except ValueError:
     return 0
-  if last_day >= local_date or _rest_day(data, local_date):
-    return 0
-  covered = data.get('shieldDays') or {}
+  rests = data.get('restDays') or {}
+  if last_day >= local_date or _rest_day(data, local_date) or local_date.strftime('%Y-%m-%d') in rests:
+    return 0  # already safe today: a fight, a weekend, or a rest day the player chose
+  covered = dict(data.get('shieldDays') or {}, **rests)
   missed = 0
   day = last_day + timedelta(days=1)
   while day < local_date:

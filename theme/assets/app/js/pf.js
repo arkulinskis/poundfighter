@@ -13,8 +13,12 @@ import { RepDetector, dbToMeter } from './mic.js';
 import { sfx, configureSfx, getAudioContext } from './sfx.js';
 import * as store from './store.js';
 import { esc, $, fmtNum, fmtTime, I, coin } from './ui.js';
+import { versionOf, versionsFor, VERSION_LIST } from './moves.js';
+import { mountFigure } from './figure.js';
+import * as gaps from './gaps.js';
+import * as sheets from './sheets.js';
 
-export const APP_VERSION = '4.0.0';
+export const APP_VERSION = '5.0.0';
 
 let S = store.load();
 const hooks = {};
@@ -35,10 +39,12 @@ let route = 'home';
 let session = null;
 let micTest = null; // { count } while the mic tuning dialog is open
 let lastSummary = null;
+// The warm-up on Home's first screen: five squeezes uncover today's monster (warmHit). voice: the mic counts them
+const warm = { voice: false, combo: 0, last: 0 };
 let host = null; // the Arena component's element while a fight is on screen
 
 const detector = new RepDetector({
-  onRep: () => (micTest ? onTestRep() : onRep('mic')),
+  onRep: () => (micTest ? onTestRep() : warm.voice ? warmHit('mic') : onRep('mic')),
   onLevel: (snap) => updateMeters(snap),
 });
 
@@ -47,7 +53,7 @@ const detector = new RepDetector({
 // music in Me, ends the hush. Kept on this device only.
 const HUSH_MS = 30 * 60000;
 let hushUntil = Number(store.deviceGet().hushUntil) || 0;
-const hushed = () => !!(session && session.silent) || Date.now() < hushUntil;
+const hushed = () => !!(session && (session.silent || session.hush)) || Date.now() < hushUntil;
 function setHush(on) {
   hushUntil = on ? Date.now() + HUSH_MS : 0;
   store.deviceSet({ hushUntil });
@@ -72,7 +78,7 @@ function syncMusic() {
   const M = window.ArkMusic;
   if (!M) return;
   M.enabled(S.settings.music !== false);
-  if (micTest || route === 'admin' || hushed()) return M.stop(0.3);
+  if (micTest || warm.voice || route === 'admin' || hushed()) return M.stop(0.3);
   if (route === 'fight') return session && session.mic ? M.stop(0.3) : M.play(MUSIC.fight, { volume: 0.5, shuffle: true });
   if (route === 'summary') return lastSummary && lastSummary.silent ? M.stop(0.3) : M.play(MUSIC.summary, { volume: 0.45 });
   M.play(MUSIC.menu, { volume: 0.4, shuffle: true });
@@ -143,7 +149,8 @@ function streakView(now = new Date()) {
   let title, sub;
   if (st.alive) {
     title = `${n}-day streak`;
-    if (st.today) sub = tomorrowRest ? `Safe for today. Weekend next: back Monday for ${n + 1}.` : `Safe for today. Come back tomorrow for ${n + 1}.`;
+    if (st.today && store.rested(S, now)) sub = 'Resting today, and your streak is safe. Nothing left to do.';
+    else if (st.today) sub = tomorrowRest ? `Safe for today. Weekend next: back Monday for ${n + 1}.` : `Safe for today. Come back tomorrow for ${n + 1}.`;
     else if (st.rest) sub = `Weekend: your streak is safe. A fight still makes it ${n + 1}.`;
     else if (st.needed.length) sub = `Fight today to make it ${n + 1}. ${st.needed.length > 1 ? `${st.needed.length} Streak Shields cover` : 'A Streak Shield covers'} ${joinAnd(st.needed.map(dayName))}.`;
     else sub = `Fight today to make it ${n + 1}.`;
@@ -161,12 +168,13 @@ function streakView(now = new Date()) {
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = store.addDays(monday, i);
     const k = store.dayKey(d);
-    const on = fought(k);
+    const slept = !!S.restDays[k] && !store.foughtDay(S.days[k]);
+    const on = fought(k) && !slept;
     const shield = !!S.shieldDays[k];
     const rest = store.isRestDay(S, d);
     const future = k > today;
-    return { key: k, label: 'MTWTFSS'[i], on, shield, rest, today: k === today, future,
-      title: `${DAY_NAMES[d.getDay()]}: ${on ? 'fought' : shield ? 'covered by a Streak Shield' : future ? 'still to come' : k === today ? 'not yet' : rest ? 'rest day' : 'no fight'}` };
+    return { key: k, slept, label: 'MTWTFSS'[i], on, shield, rest, today: k === today, future,
+      title: `${DAY_NAMES[d.getDay()]}: ${slept ? 'rested' : on ? 'fought' : shield ? 'covered by a Streak Shield' : future ? 'still to come' : k === today ? 'not yet' : rest ? 'rest day' : 'no fight'}` };
   });
   return { count: n, alive: st.alive, today: st.today, rest: st.rest, shields: st.shields, maxShields: D.STREAK.maxHeld,
     needed: st.needed.length, repair: st.repair, title, sub, week };
@@ -179,15 +187,16 @@ function calendarView(now = new Date()) {
     const d = store.addDays(start, i);
     const k = store.dayKey(d);
     const rec = S.days[k];
-    const on = fought(k);
+    const slept = !!S.restDays[k] && !store.foughtDay(rec);
+    const on = fought(k) && !slept;
     const punches = rec ? (rec.punches || []).length : 0;
     const lv = !on ? 0 : punches >= 6 ? 4 : punches >= 4 ? 3 : punches >= 2 ? 2 : 1;
     const shield = !!S.shieldDays[k];
     const future = k > today;
     const label = `${DAY_NAMES[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-    const what = on ? (punches ? plural(punches, 'punch', 'punches') : 'fought') : shield ? 'covered by a Streak Shield' : future ? 'still to come'
+    const what = on ? (punches ? plural(punches, 'punch', 'punches') : 'fought') : slept ? 'rested' : shield ? 'covered by a Streak Shield' : future ? 'still to come'
       : store.isRestDay(S, d) ? 'rest day' : k === today ? 'no fight yet' : 'no fight';
-    return { key: k, day: d.getDate(), lv, on, shield, rest: store.isRestDay(S, d), today: k === today, future, title: `${label}: ${what}` };
+    return { key: k, day: d.getDate(), lv, on, slept, shield, rest: store.isRestDay(S, d), today: k === today, future, title: `${label}: ${what}` };
   });
 }
 
@@ -206,18 +215,24 @@ function home() {
   const len = S.settings.length;
   const lure = S.armedLure && store.lureCount(S, S.armedLure) > 0 ? D.LURES.find((l) => l.id === S.armedLure) : null;
   const r = seeded('sight:' + store.dayKey());
-  const uncaught = D.MONSTERS.filter((m) => !S.caught[m.id] && m.rarity !== 'legendary');
+  const uncaught = D.CORE_MONSTERS.filter((m) => !S.caught[m.id] && m.rarity !== 'legendary');
   const picks = [];
   while (picks.length < 3 && uncaught.length) picks.push(uncaught.splice(Math.floor(r() * uncaught.length), 1)[0]);
   return {
     lengths: D.SESSION_LENGTHS.map((l) => ({ id: l.id, name: l.name, sub: `${l.fights} fight${l.fights > 1 ? 's' : ''} · ${l.hint}`, on: len === l.id })),
-    positions: Object.values(D.POSITIONS).map((p) => {
+    positions: Object.values(D.POSITIONS).filter((p) => !p.extra).map((p) => {
       const prog = store.habitatProgress(S, p.habitat);
-      return { id: p.id, label: p.label, icon: { bed: 'bed', sitting: 'desk', standing: 'stand', meeting: 'eyeoff' }[p.id], silent: !!p.silent,
+      return { id: p.id, label: p.label, icon: { bed: 'bed', sitting: 'desk', standing: 'stand', meeting: 'eyeoff', calm: 'users' }[p.id], silent: !!p.silent,
         go: p.silent ? 'SHH' : 'FIGHT',
-        sub: p.silent ? `${D.HABITATS[p.habitat].name} · silent, nobody notices` : `${D.HABITATS[p.habitat].name} · ${prog.got}/${prog.total} caught` };
+        sub: p.hush ? `${D.HABITATS[p.habitat].name} · no sweat, no noise, work clothes` : p.silent ? `${D.HABITATS[p.habitat].name} · silent, nobody notices` : `${D.HABITATS[p.habitat].name} · ${prog.got}/${prog.total} caught` };
     }),
     streak: streakView(),
+    versions: VERSION_LIST.map((v) => ({ id: v.id, name: v.name, on: (S.settings.version || 'shown') === v.id })),
+    warm: warmView(),
+    rest: restView(),
+    walk: walkView(),
+    gap: nextGap(),
+    lengthName: (D.SESSION_LENGTHS.find((l) => l.id === len) || D.SESSION_LENGTHS[1]).name,
     micOn: !!(S.settings.mic && detector.supported),
     lure: lure ? lure.name : '',
     punches: punchSlots(day),
@@ -278,7 +293,7 @@ function shop() {
     arenas: D.ARENAS.map((a) => {
       const owned = S.arenas.includes(a.id);
       const using = S.arena === a.id;
-      return { id: a.id, name: a.name, on: using, owned, price: a.price, state: using ? 'Using' : owned ? 'Use' : `£${fmtNum(a.price)}` };
+      return { id: a.id, name: a.name, on: using, owned: owned || !!a.pack, price: a.price, pack: !!a.pack, state: using ? 'Using' : a.pack ? (packOpen ? 'Use' : 'Fighter Pack') : using ? 'Using' : owned ? 'Use' : `£${fmtNum(a.price)}` };
     }),
     shield: (() => {
       const held = store.shieldsHeld(S);
@@ -341,12 +356,13 @@ function summary() {
     pos: s.pos,
     silent: !!s.silent,
     share: best ? best.id : '',
-    title: n ? (s.silent ? 'Silent victory' : 'Victory!') : s.reps ? 'Good effort' : 'Session ended',
+    walk: s.walk || 0,
+    title: s.walk ? 'Welcome back' : n ? (s.silent ? 'Silent victory' : 'Victory!') : s.reps ? 'Good effort' : 'Session ended',
     win: n > 0,
-    lead: s.silent ? (n ? `Nobody noticed. ${caught}` : 'Nobody noticed. Every rep still counts.')
+    lead: s.walk ? (n ? `${n === 1 ? 'One monster' : `${n} monsters`} followed you inside.` : 'Two walks a day bring monsters. This one was just for you.') : s.silent ? (n ? `Nobody noticed. ${caught}` : 'Nobody noticed. Every rep still counts.')
       : n ? `${caught} Your glutes thank you.` : 'Every rep counts. Come back in an hour for another punch.',
-    stats: [['Reps', String(s.reps)], ['Time', fmtTime(sum.secs)], ['Best combo', `×${s.maxCombo}`],
-      ['Earned', `£${fmtNum(sum.pounds)}`], ['XP', `+${sum.xp}`], ['By voice', String(s.micReps)]].map(([label, value]) => ({ label, value })),
+    stats: (s.walk ? [['Minutes', String(s.walk)], ['Earned', `£${fmtNum(sum.pounds)}`], ['XP', `+${sum.xp}`]] : [['Reps', String(s.reps)], ['Time', fmtTime(sum.secs)], ['Best combo', `×${s.maxCombo}`],
+      ['Earned', `£${fmtNum(sum.pounds)}`], ['XP', `+${sum.xp}`], ['By voice', String(s.micReps)]]).map(([label, value]) => ({ label, value })),
     levelUp: sum.levelUp ? { level: sum.levelUp.level, rank: sum.levelUp.rank } : null,
     captured: s.captured.map((c) => {
       const m = D.MONSTER_BY_ID[c.id];
@@ -420,7 +436,9 @@ const ACTIONS = {
     const a = D.ARENAS.find((x) => x.id === id);
     if (!a) return { ok: false, msg: 'Unknown arena' };
     let msg = '';
-    if (!S.arenas.includes(a.id)) {
+    if (a.pack) {
+      if (!packOpen) return { ok: false, pack: true };
+    } else if (!S.arenas.includes(a.id)) {
       if (!store.spend(S, a.price)) return { ok: false, msg: `You need £${fmtNum(a.price - store.pounds(S))} more for ${a.name}.` };
       S.arenas.push(a.id);
       sfx.coin();
@@ -444,7 +462,52 @@ const ACTIONS = {
   micSetupDone: () => { S.settings.micSetupDone = true; persist(); return { ok: true }; },
 };
 
+Object.assign(ACTIONS, {
+  // Everyone's version: kept for every fight until changed
+  version: (id) => {
+    if (!VERSION_LIST.some((v) => v.id === id)) return { ok: false, msg: 'Unknown version' };
+    S.settings.version = id;
+    persist();
+    return { ok: true };
+  },
+  rest: (kind) => {
+    const r = store.takeRest(S, D.REST_KINDS.some((k) => k.id === kind) ? kind : 'rest');
+    if (r.already) return { ok: false, msg: 'You are already resting today. Good.' };
+    let guest = null;
+    if (r.counted) {
+      const m = spawnMonster('nook', 'common');
+      guest = catchMonster(m, { ex: '', type: 'rest', reps: 0, pos: 'rest' });
+    }
+    const badges = store.checkBadges(S, {});
+    persist();
+    return { ok: true, counted: r.counted, guest: guest ? { id: guest.id, name: D.MONSTER_BY_ID[guest.id].name, isNew: guest.isNew } : null,
+      streak: S.streak.count, shield: !!(r.streak && r.streak.shieldEarned), badges: badges.map((b) => b.name) };
+  },
+  walkStart: (mins) => { store.deviceSet({ walkStart: Date.now(), walkMins: Number(mins) || 10 }); return { ok: true }; },
+  walkCancel: () => { store.deviceSet({ walkStart: 0 }); return { ok: true }; },
+  walkDone: (v) => walkDone(v),
+  gapSave: (v) => {
+    const slots = (v || []).map((s) => ({ at: Number(s.at), len: Number(s.len) }));
+    store.deviceSet({ gaps: slots.length ? { day: store.dayKey(), slots } : null });
+    return { ok: true };
+  },
+  // A team boss went home while you were in the team: a trophy, pounds and an Epic Lure, once per boss
+  bossReward: (v) => {
+    const id = String((v && v.id) || '');
+    if (!id || (S.bossWins || {})[id]) return { ok: false };
+    S.bossWins = { ...(S.bossWins || {}), [id]: store.dayKey() };
+    store.addPounds(S, 150);
+    S.xp += 150;
+    store.addLure(S, 'lure-epic');
+    store.checkBadges(S, {});
+    persist();
+    return { ok: true, msg: `Your team wore down the ${v.name}! £150 and an Epic Lure for you.` };
+  },
+});
+
 function act(name, value) {
+  if (value && typeof value === 'object') value = JSON.parse(JSON.stringify(value));
+  if (typeof value === 'string' && /^[[{]/.test(value)) value = JSON.parse(value); // Python sends lists and dicts as JSON
   const fn = ACTIONS[name];
   if (!fn) return J({ ok: false, msg: 'Unknown action ' + name });
   return J(fn(value));
@@ -578,7 +641,7 @@ function pickExercises(pos, count) {
   }
   if (forced) all.unshift(forced);
   // Meeting mode: any mix (mostly holds, which melt the monster with no input at all)
-  if (D.POSITIONS[pos].silent) return all.slice(0, count);
+  if (D.POSITIONS[pos].silent || D.POSITIONS[pos].hush) return all.slice(0, count);
   const reps = all.filter((e) => e.type === 'reps');
   const holds = all.filter((e) => e.type === 'hold');
   // Mostly rep exercises (that's where the voice counting shines), at most one hold
@@ -596,6 +659,7 @@ function onClick(e) {
   if (a === 'skip-fight') escapeFight();
   else if (a === 'next-fight') nextFight();
   else if (a === 'end-session') endSession();
+  else if (a === 'version') setVersion(el.dataset.v);
   else if (a === 'disguise') setDisguise(true);
   else if (a === 'reveal') setDisguise(false);
 }
@@ -623,7 +687,8 @@ async function fightStart(el, pos) {
   host.addEventListener('pointerdown', onPointer);
   document.addEventListener('keydown', onKey);
   const p = D.POSITIONS[pos];
-  if (!p.silent) getAudioContext(); // unlock audio inside the tap (meeting mode stays silent)
+  warmVoiceOff();
+  if (!p.silent && !p.hush) getAudioContext(); // unlock audio inside the tap (meeting mode stays silent)
   let lure = null;
   if (S.armedLure && store.lureCount(S, S.armedLure) > 0) {
     lure = D.LURES.find((l) => l.id === S.armedLure);
@@ -638,8 +703,9 @@ async function fightStart(el, pos) {
       const monster = spawnMonster(p.habitat, i === 0 && lure ? lure.rarity : 'common');
       const bonus = D.RARITIES[monster.rarity].bonusReps;
       const maxHp = ex.type === 'reps' ? ex.target + bonus : ex.target + bonus * 2;
-      return { ex, monster, maxHp, hp: maxHp, reps: 0, phase: 'ready', order: shuffle([...Array(36).keys()]) };
+      return { base: ex, ex: versionOf(ex, pos, S.settings.version), monster, maxHp, hp: maxHp, reps: 0, phase: 'ready', order: shuffle([...Array(36).keys()]) };
     }),
+    hush: !!p.hush,
     index: 0,
     startedAt: Date.now(),
     startLevel: store.levelInfo(S.xp).level,
@@ -654,7 +720,7 @@ async function fightStart(el, pos) {
     lastRepAt: 0,
     lastAnyRep: performance.now(),
     // Meeting mode: the mic never starts (no permission prompt), no sound, vibration or music
-    mic: !p.silent && S.settings.mic && detector.supported ? 'starting' : false,
+    mic: !p.silent && !p.hush && S.settings.mic && detector.supported ? 'starting' : false,
     silent: !!p.silent,
     disguised: false,
     streak: null, // touchStreak's news from the first fight of the day (the Summary shows it)
@@ -728,8 +794,12 @@ function renderFight() {
     </header>
     <section class="ex">
       <div class="ex-type">${isHold ? `Hold ${f.maxHp} seconds` : `${f.maxHp} reps`}</div>
-      <h1 class="ex-name">${esc(ex.name)}</h1>
-      <p class="ex-desc">${esc(ex.desc)}</p>
+      <div class="ex-body">
+        ${silent ? '' : '<div class="pfn-fig" id="exFig"></div>'}
+        <div class="ex-words"><h1 class="ex-name" id="exName">${esc(ex.name)}</h1>
+        <p class="ex-desc" id="exDesc">${esc(ex.desc)}</p></div>
+      </div>
+      <div class="pfn-vers" id="exVers" role="group" aria-label="Version of this move. All of them earn the same."></div>
     </section>
     <section class="stage r-${monster.rarity}" id="stage" ${isHold ? '' : 'data-tap="1" role="button" tabindex="0" aria-label="Tap to count a rep"'}>
       <div class="rarity-tag">${rarityName(monster.rarity)}${monster.rarity !== 'common' ? ' presence' : ''}</div>
@@ -751,14 +821,39 @@ function renderFight() {
     </section>
     <footer class="fight-foot">
       <span class="hint">${silent ? (isHold ? 'Just hold. The monster melts on its own, no taps needed.' : 'Tap the monster once per rep. Silent, no mic.')
+        : session.hush ? (isHold ? 'Just hold. No taps needed.' : 'Tap the monster once per rep. No sound, no mic.')
         : isHold ? 'Hold it! The monster melts while you hold.' : 'No mic? Tap the monster or press space for each rep.'}</span>
       <button class="link" type="button" data-action="skip-fight">${I.skip} Let it escape</button>
     </footer>
     <div class="overlay" id="overlay"></div>
     ${silent ? disguiseMarkup() : ''}
   </div>`;
+  drawVersion();
   updateMicBar();
   updateDisguise();
+}
+
+// The figure and the version buttons of the current move. Changing the version keeps the hits already landed
+function drawVersion() {
+  const f = cur();
+  if (!f) return;
+  const name = $('exName'), desc = $('exDesc'), row = $('exVers');
+  if (name) name.textContent = f.ex.name;
+  if (desc) desc.textContent = f.ex.desc;
+  if (row) row.innerHTML = versionsFor(f.base, session.pos).map((v) => `<button type="button" data-action="version" data-v="${v.id}" aria-pressed="${v.id === f.ex.version}">${esc(v.name)}</button>`).join('');
+  mountFigure($('exFig'), f.ex.motion, `How ${f.ex.name} looks`);
+}
+
+function setVersion(v) {
+  const f = cur();
+  if (!f || !v) return;
+  f.ex = versionOf(f.base, session.pos, v);
+  S.settings.version = v;
+  persist();
+  drawVersion();
+  updateMicBar();
+  const b = host && host.querySelector(`[data-v="${v}"]`);
+  if (b) b.focus({ preventScroll: true });
 }
 
 // ---------- Meeting mode's disguise: a dull spreadsheet over the fight ----------
@@ -818,7 +913,9 @@ function updateMicBar() {
   if (!bar || !session) return;
   const f = cur();
   bar.classList.toggle('off', session.mic !== true || f.ex.type === 'hold');
-  if (session.silent) {
+  if (session.hush) {
+    label.innerHTML = esc(f.ex.cue);
+  } else if (session.silent) {
     label.innerHTML = `${I.eyeOff} ${esc(f.ex.cue)}`;
   } else if (f.ex.type === 'hold') {
     label.innerHTML = esc(f.ex.cue);
@@ -996,10 +1093,8 @@ function showDamage(f, text, source) {
   }
 }
 
-function capture(f) {
-  f.phase = 'captured';
-  detector.listening = false;
-  const m = f.monster;
+// A monster joins the collection: counts, tier, pounds and XP. Fights, the warm-up, walks and rest days all end here.
+function catchMonster(m, how) {
   const rar = D.RARITIES[m.rarity];
   const prev = S.caught[m.id] || 0;
   const isNew = prev === 0;
@@ -1017,6 +1112,175 @@ function capture(f) {
   day.captures++;
   day.habitat[m.habitat] = (day.habitat[m.habitat] || 0) + 1;
   if (m.rarity !== 'common') day.rareCaptures++;
+  if (!S.catchLog) S.catchLog = {};
+  S.catchLog[m.id] = how;
+  return { id: m.id, prev, isNew, tierUp, newTier, pounds, xp };
+}
+
+// ---------- Warm-up: the monster under your desk stuff (Home's first screen) ----------
+// Five squeezes, once a day, no countdown and no choices. Every squeeze is a real rep and the catch is a real catch.
+const WARM_REPS = 5;
+function warmMonster() {
+  const pool = D.CORE_MONSTERS.filter((m) => m.rarity === 'common');
+  if (!store.uniqueCaught(S)) return D.MONSTER_BY_ID['desk-slug']; // everyone's first
+  const r = seeded('warm:' + store.dayKey());
+  const fresh = pool.filter((m) => !S.caught[m.id]);
+  const list = fresh.length ? fresh : pool;
+  return list[Math.floor(r() * list.length)];
+}
+function warmView() {
+  const w = store.deviceGet().warm || {};
+  const today = w.day === store.dayKey();
+  const id = today && w.id ? w.id : warmMonster().id;
+  const n = today ? Math.min(WARM_REPS, w.n || 0) : 0;
+  const done = n >= WARM_REPS;
+  return { n, total: WARM_REPS, done, id, name: done ? D.MONSTER_BY_ID[id].name : '', isNew: !!(done && w.isNew), first: !S.totals.sessions && !done, voice: warm.voice,
+    voiceOk: detector.supported, office: officeMonsters(), caught: store.uniqueCaught(S), total36: D.MONSTERS.length };
+}
+// Who stands around in the 3D office: the latest and rarest catches first
+function officeMonsters() {
+  const rank = (m) => D.RARITY_ORDER.indexOf(m.rarity) * 10 + (S.firstCaught[m.id] || '').localeCompare('2026-12-01');
+  return D.MONSTERS.filter((m) => S.caught[m.id]).sort((a, b) => rank(b) - rank(a)).slice(0, 12).map((m) => ({ id: m.id, name: m.name, rarity: m.rarity }));
+}
+function warmHit(source) {
+  if (session || micTest || store.rested(S)) return J({ ok: false });
+  const v = warmView();
+  if (v.done) return J({ ok: false, done: true });
+  const now = performance.now();
+  warm.combo = now - warm.last < 4000 ? warm.combo + 1 : 1;
+  warm.last = now;
+  const day = store.getDay(S);
+  store.addPounds(S, 2);
+  S.xp += 5;
+  S.totals.reps++;
+  day.reps++;
+  if (source === 'mic') { S.totals.micReps++; day.micReps++; } else getAudioContext();
+  sfx.hit(warm.combo);
+  const n = v.n + 1;
+  const done = n >= WARM_REPS;
+  let isNew = false;
+  if (done) {
+    isNew = catchMonster(D.MONSTER_BY_ID[v.id], { ex: 'glute squeezes', type: 'reps', reps: WARM_REPS, pos: 'sitting' }).isNew;
+    store.touchStreak(S);
+    store.checkBadges(S, {});
+    sfx.capture('common');
+    warmVoiceOff();
+  }
+  store.deviceSet({ warm: { day: store.dayKey(), id: v.id, n, isNew } });
+  persist();
+  hook('warm', n, done);
+  return J({ ok: true, n, done });
+}
+async function warmVoice() {
+  if (warm.voice) { warmVoiceOff(); return ''; }
+  warm.voice = true;
+  syncMusic();
+  try {
+    await detector.start();
+    if (!warm.voice) { detector.stop(); return ''; }
+    detector.listening = true;
+    detector.recalibrate();
+    return 'Listening. Say “HUP!” on every squeeze.';
+  } catch (e) {
+    warmVoiceOff();
+    return micErrorText(e);
+  }
+}
+function warmVoiceOff() {
+  if (!warm.voice) return;
+  warm.voice = false;
+  detector.listening = false;
+  if (!session && !micTest) detector.stop();
+  syncMusic();
+}
+
+// ---------- Rest days ----------
+function restView() {
+  const today = store.rested(S);
+  const left = Math.max(0, D.REST.counted - store.restsLately(S));
+  return { today, kind: today ? S.restDays[store.dayKey()] : '', left, pounds: D.REST.pounds, kinds: D.REST_KINDS, total: S.totals.restDays || 0,
+    note: left || today ? `It keeps your streak, adds a day to it and brings £${D.REST.pounds} and a sleepy visitor.` : 'It keeps your streak safe. Rest as long as you need.' };
+}
+
+// ---------- Lunch walks: by the player's own word, never by location ----------
+function walkView() {
+  const d = store.deviceGet();
+  const on = d.walkStart && Date.now() - d.walkStart < 4 * 3600000;
+  const day = store.getDay(S);
+  return { on: !!on, mins: d.walkMins || 10, since: on ? Math.floor((Date.now() - d.walkStart) / 60000) : 0, startedAt: on ? d.walkStart : 0,
+    today: day.walks || 0, left: Math.max(0, D.WALK.perDay - (day.walks || 0)), total: S.totals.walks || 0, minutes: D.WALK.minutes,
+    got: D.MONSTERS.filter((m) => m.habitat === 'outdoors' && S.caught[m.id]).length, all: D.MONSTERS.filter((m) => m.habitat === 'outdoors').length };
+}
+function walkDone(v) {
+  const mins = Math.max(0, Math.min(180, Math.round(Number(v && v.mins) || 0)));
+  if (mins < 5) return { ok: false, msg: 'Outdoor monsters need about five minutes to notice you.' };
+  const day = store.getDay(S);
+  const n = (day.walks || 0) < D.WALK.perDay ? Math.min(3, Math.floor(mins / 5)) : 0;
+  const start = { earned: S.earned, xp: S.xp, level: store.levelInfo(S.xp).level };
+  const captured = [];
+  const what = v.how === 'window' ? 'minutes of fresh air' : 'minutes outside';
+  for (let i = 0; i < n; i++) {
+    const m = spawnMonster('outdoors', 'common');
+    const got = catchMonster(m, { ex: what, type: 'walk', reps: mins, pos: 'walk' });
+    captured.push(Object.assign(got, { tierUp: got.tierUp && got.tierUp.name, ex: what, type: 'walk', reps: mins, pos: 'walk' }));
+  }
+  day.walks = (day.walks || 0) + 1;
+  S.totals.walks = (S.totals.walks || 0) + 1;
+  S.totals.walkMinutes = (S.totals.walkMinutes || 0) + mins;
+  day.sessions++;
+  S.totals.sessions++;
+  S.lastSessionAt = Date.now();
+  const hour = new Date().getHours();
+  if (!day.punches.includes(hour) && day.punches.length < D.PUNCH_SLOTS) day.punches.push(hour);
+  const st = store.touchStreak(S);
+  store.deviceSet({ walkStart: 0 });
+  lastSummary = { pos: 'walk', walk: mins, captured, reps: 0, micReps: 0, maxCombo: 0, silent: false, endedAt: Date.now() };
+  lastSummary.summary = settle(day, { hour, streak: st.changed ? st : null, startLevel: start.level, startEarned: start.earned, startXp: start.xp, secs: mins * 60 });
+  sfx.capture('rare');
+  hook('finished', true, 1);
+  return { ok: true };
+}
+
+// ---------- Meeting gaps (gaps.js reads the calendar here in the browser; only the chosen times are kept, on this device) ----------
+function nextGap() {
+  const g = store.deviceGet().gaps;
+  if (!g || g.day !== store.dayKey()) return { planned: 0, text: '' };
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  const next = g.slots.find((s) => s.at + 10 >= now);
+  return { planned: g.slots.length, text: next ? (next.at <= now ? 'Your next gap is now' : `Next gap at ${gaps.clock(next.at)}`) : 'All of today’s gaps are behind you' };
+}
+function gapsFrom(kind, text, from, to) {
+  try {
+    const r = kind === 'file' ? gaps.readCalendar(text) : gaps.readTimes(text);
+    const d = new Date();
+    const slots = gaps.findGaps(r.busy, { from, to, now: d.getHours() * 60 + d.getMinutes() });
+    const allDay = gaps.findGaps(r.busy, { from, to });
+    return J({ ok: true, meetings: r.busy.length, zoneGuess: !!r.zoneGuess, bad: r.bad || [], over: !slots.length && allDay.length > 0,
+      busy: r.busy.map(([a, b]) => ({ a, b, text: `${gaps.clock(a)} to ${gaps.clock(b)}` })),
+      slots: slots.map((s) => ({ ...s, clock: gaps.clock(s.at), room: s.end - s.start, until: gaps.clock(s.end) })) });
+  } catch (e) {
+    return J({ ok: false, error: e.message || 'That file could not be read.' });
+  }
+}
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  window.__pfLastDownload = name;
+}
+
+function capture(f) {
+  f.phase = 'captured';
+  detector.listening = false;
+  const m = f.monster;
+  const how = { ex: f.ex.name, type: f.ex.type, reps: f.ex.type === 'hold' ? f.maxHp : f.reps, pos: session.pos };
+  const got = catchMonster(m, how);
+  const { isNew, tierUp, pounds, xp, prev, newTier } = got;
+  const day = store.getDay(S);
   // Punch the card for this hour
   const hour = new Date().getHours();
   let punched = false;
@@ -1026,9 +1290,6 @@ function capture(f) {
   }
   const streak = store.touchStreak(S);
   if (streak.changed) session.streak = streak;
-  const how = { ex: f.ex.name, type: f.ex.type, reps: f.ex.type === 'hold' ? f.maxHp : f.reps, pos: session.pos };
-  if (!S.catchLog) S.catchLog = {};
-  S.catchLog[m.id] = how;
   session.captured.push(Object.assign({ id: m.id, isNew, tierUp: tierUp && tierUp.name, pounds, xp }, how));
   persist();
 
@@ -1159,10 +1420,26 @@ function finishSession() {
     S.lastSessionAt = Date.now();
     const streak = store.touchStreak(S);
     if (streak.changed) session.streak = streak;
+    if (session.hush) S.totals.calmSessions = (S.totals.calmSessions || 0) + 1;
+    if (session.fights.some((x) => x.ex.version !== 'shown' && (x.reps || x.phase === 'captured'))) S.totals.versionSessions = (S.totals.versionSessions || 0) + 1;
     if (session.silent) S.totals.meetingSessions = (S.totals.meetingSessions || 0) + 1;
   }
 
-  // Quests
+  session.summary = settle(day, { hour: session.hour, streak: session.streak, startLevel: session.startLevel, startEarned: session.startEarned, startXp: session.startXp, secs });
+  const done = session;
+  session = null;
+  lastSummary = done;
+  if (done.silent) setHush(true); // the results and the next half hour stay quiet too
+  applySettings();
+  if (!done.silent && !done.hush) {
+    if (done.summary.levelUp) setTimeout(() => sfx.levelUp(), 300);
+    else if (done.summary.pounds > 0) setTimeout(() => sfx.coin(), 300);
+  }
+  hook('finished', didSomething, done.captured.length);
+}
+
+// The end of a session or a walk: finished quests, punch-card chests, badges, and what it all came to
+function settle(day, o) {
   const quests = [];
   for (const q of day.quests) {
     const info = store.questInfo(day, q);
@@ -1184,32 +1461,21 @@ function finishSession() {
       chests.push(c);
     }
   }
-  const badges = store.checkBadges(S, { hour: session.hour });
+  const badges = store.checkBadges(S, { hour: o.hour });
   persist();
 
   const lvAfter = store.levelInfo(S.xp);
-  session.summary = {
-    secs,
+  return {
+    secs: o.secs,
     quests,
     chests,
     badges,
-    levelUp: lvAfter.level > session.startLevel ? lvAfter : null,
-    pounds: S.earned - session.startEarned,
-    xp: S.xp - session.startXp,
-    streak: session.streak,
+    levelUp: lvAfter.level > o.startLevel ? lvAfter : null,
+    pounds: S.earned - o.startEarned,
+    xp: S.xp - o.startXp,
+    streak: o.streak,
   };
-  const done = session;
-  session = null;
-  lastSummary = done;
-  if (done.silent) setHush(true); // the results and the next half hour stay quiet too
-  applySettings();
-  if (!done.silent) {
-    if (done.summary.levelUp) setTimeout(() => sfx.levelUp(), 300);
-    else if (done.summary.pounds > 0) setTimeout(() => sfx.coin(), 300);
-  }
-  hook('finished', didSomething);
 }
-
 // ---------- Share your catch: a 1080x1350 PNG card through the phone's share sheet ----------
 // navigator.share only works inside the tap that asked for it, so the card is drawn ahead of time (PF.warmShare when
 // the Summary or the Monster dialog opens) and PF.shareCard(id) shares the cached file straight away. Without file
@@ -1228,7 +1494,7 @@ function shareInfo(id) {
   const isNew = fromSession ? !!fromSession.isNew : c === 1;
   const pos = (how && how.pos) || D.HABITAT_POSITION[m.habitat];
   const place = D.PLACES[pos] || 'at my desk';
-  const what = how && how.ex ? (how.type === 'hold' ? `a ${how.reps}-second ${how.ex}` : `${how.reps} ${how.ex}`) : '';
+  const what = how && how.ex && how.type !== 'rest' ? (how.type === 'walk' ? `${how.reps} ${how.ex}` : how.type === 'hold' ? `a ${how.reps}-second ${how.ex}` : `${how.reps} ${how.ex}`) : '';
   const t = D.tierFor(c);
   const lv = store.levelInfo(S.xp);
   const unique = store.uniqueCaught(S);
@@ -1550,9 +1816,13 @@ const push = {
   },
 };
 
+let packOpen = true; // the Fighter Pack's extras (client_code/lifetime.py says whether they are open)
+const sheetData = () => ({ caught: S.caught, firstCaught: S.firstCaught, origin: location.host });
+
 let lastLocal = 0;
 setInterval(() => {
   if (store.deviceGet().reminders !== 'local' || session || !env.notifications || Notification.permission !== 'granted') return;
+  if (store.rested(S)) return; // a rest day has no nudges
   const p = S.settings.reminders;
   const now = new Date();
   if (p.weekdays && (now.getDay() === 0 || now.getDay() === 6)) return;
@@ -1571,13 +1841,31 @@ setInterval(() => {
 window.PF = {
   hooks,
   version: APP_VERSION,
-  setRoute: (r) => { route = r; syncMusic(); },
+  setRoute: (r) => { if (r !== 'home') warmVoiceOff(); route = r; syncMusic(); },
   chrome: () => J(chrome()),
   home: () => J(home()),
   collection: (tab) => J(collection(tab)),
   monster: (id) => J(monster(id)),
   shop: () => J(shop()),
   me: () => J(me()),
+  walk: () => J(walkView()),
+  warmHit: (source) => warmHit(source || 'tap'),
+  warmVoice,
+  gapsFrom,
+  gapsSaved: () => J(store.deviceGet().gaps || null),
+  gapsFile: (text) => { saveFile('two-minute-moves.ics', gaps.calendarFile(new Date(), JSON.parse(text), location.origin), 'text/calendar'); return true; },
+  // The key a team knows this browser by: random, made here, never derived from anything about the player
+  teamKey: () => {
+    let k = store.deviceGet().teamKey;
+    if (!k) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); store.deviceSet({ teamKey: k }); }
+    return k;
+  },
+  hasTeamKey: () => !!store.deviceGet().teamKey,
+  bossNew: (ids) => J(JSON.parse(ids).filter((id) => !(S.bossWins || {})[id])),
+  setPack: (on) => { packOpen = !!on; if (!packOpen && (D.ARENAS.find((a) => a.id === S.arena) || {}).pack) S.arena = 'dojo'; },
+  sheet: (kind, text) => sheets.build(kind, JSON.parse(text || '{}'), sheetData()),
+  printSheet: (kind, text) => sheets.print(kind, JSON.parse(text || '{}'), sheetData()),
+  copy: (text) => navigator.clipboard.writeText(text).then(() => true, () => false),
   summary: () => J(summary()),
   art: (id) => (D.MONSTER_BY_ID[id] ? monsterSVG(D.MONSTER_BY_ID[id]) : ''),
   act,

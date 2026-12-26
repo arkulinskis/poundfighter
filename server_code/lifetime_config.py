@@ -1,22 +1,21 @@
-"""What lifetime access means in THIS app (Lifetime.py is the same in every app; this file is the app's own).
+"""What the one-time prices mean in PoundFighter (Lifetime.py is the same in every app; this file is the app's own).
 
-    APP_NAME   shown on the offer and on the Stripe receipt
-    FREE       what everyone gets (shown on the offer, so people see what they keep)
-    PAID       what the one-time price unlocks (shown on the offer); keep each line short
-    PRICE      the one-time price in US dollars
-    CAPS       fair-use limits for lifetime buyers per month, e.g. {"scans": 20} (check with Lifetime.within_cap)
-    FREE_CAPS  the same limits for free users, e.g. {"scans": 3}
-Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
+    PRICE         the Fighter Pack: one payment per player, for good (extras only: everything that was free stays free)
+    OFFICE_PRICE  one four-week office challenge for one team of up to 100 people (Teams.py: office_checkout)
+    FREE / PAID   the lists on the Fighter Pack's offer
 """
 APP_NAME = "PoundFighter"
 FREE = [
-    "Personal play: do squats",
-    "Catch monsters",
+    "Every exercise, in every version, and every monster",
+    "Rest days, walks, the meeting gap finder and the sticker sheet",
+    "A team of up to 10 people with its own weekly boss",
 ]
 PAID = [
-    "The full monster set",
-    "Office team challenges with leaderboards",
+    "Trading cards of your own monsters to print, nine to a page",
+    "Three more arenas: Northern Lights, Office Aquarium, After-Hours Arcade",
+    "Four looks for your 3D office",
 ]
-PRICE = 34
+PRICE = 5
+OFFICE_PRICE = 149
 CAPS = {}
 FREE_CAPS = {}

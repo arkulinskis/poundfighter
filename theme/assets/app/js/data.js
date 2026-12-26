@@ -5,12 +5,16 @@ export const POSITIONS = {
   sitting: { id: 'sitting', label: "I'm at my desk", short: 'Desk', habitat: 'office' },
   standing: { id: 'standing', label: "I'm standing", short: 'Standing', habitat: 'lounge' },
   // Meeting mode: invisible moves, no sound, music, vibration or mic; catches go to the Office habitat
+  // A shared office: small, quiet moves in work clothes. No mic and no sound (reps are taps); catches go to the Office
+  calm: { id: 'calm', label: "I'm in a shared office", short: 'Shared office', habitat: 'office', hush: true },
   meeting: { id: 'meeting', label: "I'm in a meeting", short: 'Meeting', habitat: 'office', silent: true },
+  // Not on Home's list: a walk is caught afterwards (PF.walkFinish), a rest day has its own button (PF.act('rest'))
+  walk: { id: 'walk', label: 'I went outside', short: 'Walk', habitat: 'outdoors', extra: true },
 };
 
 // Where a catch happened, for the share card ("Caught with 12 Squats at my desk")
-export const PLACES = { bed: 'in bed', sitting: 'at my desk', standing: 'on my feet', meeting: 'in a meeting' };
-export const HABITAT_POSITION = { bedroom: 'bed', office: 'sitting', lounge: 'standing' };
+export const PLACES = { bed: 'in bed', sitting: 'at my desk', standing: 'on my feet', meeting: 'in a meeting', calm: 'in a shared office', walk: 'on a lunch walk', rest: 'on a rest day' };
+export const HABITAT_POSITION = { bedroom: 'bed', office: 'sitting', lounge: 'standing', outdoors: 'walk', nook: 'rest' };
 
 // Workday streak: weekends never break it (Me → "Weekends off"), Streak Shields cover a missed workday.
 // Every 5th streak day earns a shield while you hold fewer than 2; the shop sells them up to 3 held.
@@ -20,7 +24,23 @@ export const HABITATS = {
   bedroom: { id: 'bedroom', name: 'Bedroom', blurb: 'Lurks under duvets. Feeds on snooze buttons.', where: 'Fight in bed to find them.' },
   office: { id: 'office', name: 'Office', blurb: 'Hides in inboxes. Thrives on sitting still.', where: 'Fight at your desk to find them.' },
   lounge: { id: 'lounge', name: 'Lounge', blurb: 'Nests in sofas. Powered by autoplay.', where: 'Fight standing up to find them.' },
+  outdoors: { id: 'outdoors', name: 'Outdoors', blurb: 'Never comes inside. Follows walkers home.', where: 'Take a lunch walk to find them.', extra: true },
+  nook: { id: 'nook', name: 'Rest nook', blurb: 'Only shows up when nobody is trying.', where: 'Take a rest day to find them.', extra: true },
 };
+// The three habitats the game started with: "Complete any habitat" and "Capture every monster" are about these
+export const CORE_HABITATS = ['bedroom', 'office', 'lounge'];
+
+// Rest counts: a rest day always keeps the streak alive. Up to \`counted\` of them in 7 days also add a streak day and pay out.
+export const REST = { counted: 3, pounds: 40, xp: 60 };
+export const REST_KINDS = [
+  { id: 'rest', name: 'Just rest', desc: 'Nothing to do. Go and be horizontal.' },
+  { id: 'breath', name: 'One slow minute', desc: 'Sixty seconds of slow breathing, if you feel like it.' },
+  { id: 'stretch', name: 'A gentle stretch', desc: 'Whatever feels stiff, as softly as you like.' },
+];
+// Walks go by the player's own word, never by location. Two a day bring monsters; more are just nice.
+export const WALK = { perDay: 2, minutes: [5, 10, 15, 20] };
+// Hits a person can add to the team's boss in one day: enough for a normal day, nothing to gain by overdoing it
+export const TEAM_DAILY_HITS = 3;
 
 const NOISE = 'Grunt, clap or say "HUP!" on each rep';
 
@@ -81,6 +101,21 @@ export const EXERCISES = {
     { id: 'meet-hover', name: 'Hover Feet', type: 'hold', target: 15, desc: 'Lift both feet a few centimetres off the floor under the desk and hold them there.', cue: 'Just hold. Under the desk.' },
     { id: 'meet-quad', name: 'Quad Set', type: 'hold', target: 20, desc: 'Tighten the muscles on the front of both thighs so your knees straighten a little. Hold.', cue: 'Just hold. Invisible effort.' },
   ],
+  // Shared office: work clothes, no sweat, no noise, nothing above the desk that turns heads
+  calm: [
+    { id: 'calm-neck', name: 'Slow Neck Turns', type: 'reps', target: 8, desc: 'Look slowly over one shoulder, back to the middle, then the other. Each side is a rep.', cue: 'Tap once per turn.' },
+    { id: 'calm-rock', name: 'Foot Rocks', type: 'reps', target: 16, desc: 'Under the desk, rock both feet from heels to toes and back.', cue: 'Tap once per rock.' },
+    { id: 'calm-side', name: 'Side Stretch', type: 'reps', target: 8, desc: 'One hand on the chair, lean slowly to the other side until you feel a stretch, come back, change.', cue: 'Tap once per side.' },
+    { id: 'calm-chest', name: 'Chest Opener', type: 'reps', target: 10, desc: 'Hands on your thighs. Draw your shoulders back and let your chest open, then relax.', cue: 'Tap each time you open.' },
+    { id: 'calm-march', name: 'Whisper March', type: 'reps', target: 16, desc: 'Lift one foot just off the floor, put it down without a sound, then the other.', cue: 'Tap once per step.' },
+    { id: 'calm-circles', name: 'Ankle Circles', type: 'hold', target: 20, desc: 'Lift one foot a little and draw slow circles with your toes. Change foot halfway.', cue: 'Just keep circling.' },
+    { id: 'calm-shrug', name: 'Shrug and Drop', type: 'reps', target: 10, desc: 'Lift your shoulders towards your ears, then let them drop. That is the whole move.', cue: 'Tap on every drop.' },
+    { id: 'calm-knees', name: 'Knee Press', type: 'reps', target: 12, desc: 'Press your knees together for a second under the desk, let go.', cue: 'Tap once per press.' },
+    { id: 'calm-straighten', name: 'Slow Leg Stretch', type: 'reps', target: 10, desc: 'Straighten one leg under the desk, pull your toes towards you, lower. Change legs.', cue: 'Tap once per leg.' },
+    { id: 'calm-chair', name: 'Armrest Press', type: 'reps', target: 10, desc: 'Hands on the armrests or the seat. Press down for a second without lifting yourself, let go.', cue: 'Tap once per press.' },
+    { id: 'calm-brace', name: 'Quiet Brace', type: 'hold', target: 20, desc: 'Tighten your stomach a little and keep it there. Keep breathing and typing.', cue: 'Just hold, and keep breathing.' },
+    { id: 'calm-breath', name: 'Slow Breaths', type: 'hold', target: 30, desc: 'In through the nose, a longer breath out. Let your shoulders sink each time.', cue: 'Just breathe. The monster dozes off.' },
+  ],
 };
 
 export const RARITIES = {
@@ -133,7 +168,22 @@ export const MONSTERS = [
   m('binge-beast', 'Binge Beast', 'lounge', 'epic', 'Ate eight seasons in one sitting. Still hungry.'),
   m('takeaway-titan', 'Takeaway Titan', 'lounge', 'epic', 'Summoned by three taps and a weak moment.'),
   m('sofa-king', 'The Sofa King', 'lounge', 'legendary', 'Sofa king comfortable. Sofa king hard to beat.'),
+  // Outdoors: caught after a lunch walk
+  m('puddle-imp', 'Puddle Imp', 'outdoors', 'common', 'Always deeper than it looks.'),
+  m('leaf-gremlin', 'Leaf Gremlin', 'outdoors', 'common', 'Rides into the office on your shoe.'),
+  m('bench-lurker', 'Bench Lurker', 'outdoors', 'common', 'Keeps your seat warm. Suspiciously warm.'),
+  m('umbrella-bat', 'Umbrella Bat', 'outdoors', 'common', 'Turns itself inside out at the worst moment.'),
+  m('pigeon-baron', 'Pigeon Baron', 'outdoors', 'rare', 'Owns every crumb within forty metres.'),
+  m('drizzle-wisp', 'Drizzle Wisp', 'outdoors', 'rare', 'Not quite rain. Not quite leaving.'),
+  m('lamppost-lurch', 'Lamppost Lurch', 'outdoors', 'epic', 'Has been waiting at that corner since 1974.'),
+  m('noon-colossus', 'The Noon Colossus', 'outdoors', 'legendary', 'Casts no shadow. Takes a full hour for lunch.'),
+  // Rest nook: visits on rest days
+  m('nap-mole', 'Nap Mole', 'nook', 'common', 'Digs exactly one hole, then lies in it.'),
+  m('tea-ghost', 'Tea Ghost', 'nook', 'common', 'The cup you made and forgot. It forgives you.'),
+  m('hammock-sloth', 'Hammock Sloth', 'nook', 'rare', 'Will get back to you. Probably in spring.'),
+  m('sunday-whale', 'Sunday Whale', 'nook', 'epic', 'Drifts by when the to-do list is under water.'),
 ];
+export const CORE_MONSTERS = MONSTERS.filter((x) => CORE_HABITATS.includes(x.habitat));
 
 export const MONSTER_BY_ID = Object.fromEntries(MONSTERS.map((x) => [x.id, x]));
 
@@ -170,8 +220,8 @@ export const BADGES = [
   { id: 'thousand', name: 'Thousand Pounder', desc: '1,000 reps, all time.' },
   { id: 'loud', name: 'Loud & Proud', desc: '100 reps counted by voice.' },
   { id: 'collector', name: 'Collector', desc: 'Capture 10 different monsters.' },
-  { id: 'habitat-hero', name: 'Habitat Hero', desc: 'Complete any habitat.' },
-  { id: 'all', name: "Gotta Pound 'Em All", desc: 'Capture every monster.' },
+  { id: 'habitat-hero', name: 'Habitat Hero', desc: 'Complete the Bedroom, the Office or the Lounge.' },
+  { id: 'all', name: "Gotta Pound 'Em All", desc: 'Capture all 36 bedroom, office and lounge monsters.' },
   { id: 'legend', name: 'Legend Slayer', desc: 'Capture a Legendary.' },
   { id: 'week', name: 'Week Warrior', desc: 'Reach a 7-day streak.' },
   { id: 'full-card', name: 'Full Card', desc: 'Fill all 8 punches in one day.' },
@@ -181,6 +231,11 @@ export const BADGES = [
   { id: 'gold-card', name: 'Gold Standard', desc: 'Get any monster card to Gold (15 catches).' },
   { id: 'ninja', name: 'Silent Partner', desc: 'Finish 10 sessions in meeting mode.' },
   { id: 'show-off', name: 'Show-Off', desc: 'Share a monster card.' },
+  { id: 'my-way', name: 'My Way', desc: 'Finish 5 sessions in your own version: seated, standing or low impact.' },
+  { id: 'cool', name: 'Cool Customer', desc: 'Finish 10 no-sweat sessions in a shared office.' },
+  { id: 'rested', name: 'Well Rested', desc: 'Take 5 rest days. Yes, this is an achievement.' },
+  { id: 'fresh-air', name: 'Fresh Air', desc: 'Come back from 5 lunch walks.' },
+  { id: 'boss', name: 'Team Player', desc: 'Wear down a team boss together.' },
 ];
 
 export const LURES = [
@@ -195,6 +250,10 @@ export const ARENAS = [
   { id: 'sunset', name: 'Sunset Rooftop', price: 220 },
   { id: 'space', name: 'Deep Space', price: 380 },
   { id: 'gold', name: 'Golden Colosseum', price: 650 },
+  // Fighter Pack (one payment): free in pounds once you own the pack
+  { id: 'aurora', name: 'Northern Lights', price: 0, pack: true },
+  { id: 'reef', name: 'Office Aquarium', price: 0, pack: true },
+  { id: 'arcade', name: 'After-Hours Arcade', price: 0, pack: true },
 ];
 
 // Daily quest templates. `metric` reads from today's day-record.

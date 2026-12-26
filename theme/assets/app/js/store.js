@@ -1,7 +1,7 @@
 // Player progress, saved in this browser's localStorage (and synced to the
 // player's account when they are signed in, see online.js).
 
-import { MONSTERS, MONSTER_BY_ID, HABITATS, RANKS, QUEST_TEMPLATES, BADGES, STREAK, tierFor } from './data.js';
+import { MONSTERS, CORE_MONSTERS, MONSTER_BY_ID, CORE_HABITATS, RANKS, QUEST_TEMPLATES, BADGES, STREAK, REST, tierFor } from './data.js';
 import { seeded } from './monster-art.js';
 
 const KEY = 'poundfighter.v2';
@@ -28,6 +28,8 @@ export function defaults() {
     badges: {}, // badgeId -> day earned
     streak: { count: 0, last: null }, // count = fight days in the unbroken chain; last = the latest fight day
     shieldDays: {}, // day a Streak Shield covered -> the day it was used
+    restDays: {}, // day the player chose to rest -> 'rest' | 'breath' | 'stretch' (union in both mergers, last 60 kept)
+    bossWins: {}, // team boss this player helped wear down ('<team>:<week>') -> day the reward was collected
     catchLog: {}, // monsterId -> {ex, reps, type, pos} of its latest catch (the share card names it)
     days: {},
     lureBought: {}, // lureId -> total ever bought
@@ -45,6 +47,7 @@ export function defaults() {
       vibrate: true,
       length: 3,
       micSetupDone: false,
+      version: 'shown', // everyone's version: 'shown' | 'seated' | 'standing' | 'low' (moves.js)
       weekendsOff: true, // weekends never break the streak (a weekend fight still adds +1)
       reminders: { on: false, start: 9, end: 17, every: 60, weekdays: true },
     },
@@ -95,7 +98,13 @@ export function load() {
   return fromData(saved);
 }
 
+const REST_KEEP = 60;
+function trimRest(s) {
+  for (const k of Object.keys(s.restDays || {}).sort().slice(0, -REST_KEEP)) delete s.restDays[k];
+}
+
 export function save(state) {
+  trimRest(state);
   // Keep only the last 21 days of daily records
   const keys = Object.keys(state.days).sort();
   while (keys.length > 21) delete state.days[keys.shift()];
@@ -151,7 +160,7 @@ function mergeDays(a = {}, b = {}) {
     const x = a?.[key], y = b?.[key];
     if (!x || !y) { out[key] = x || y; continue; }
     const d = { ...y };
-    for (const k of ['reps', 'micReps', 'captures', 'rareCaptures', 'maxCombo', 'sessions']) d[k] = maxNum(x[k], y[k]) || 0;
+    for (const k of ['reps', 'micReps', 'captures', 'rareCaptures', 'maxCombo', 'sessions', 'walks', 'teamHits']) d[k] = maxNum(x[k], y[k]) || 0;
     d.punches = [...new Set([...(x.punches || []), ...(y.punches || [])])].sort((p, q) => p - q).slice(0, 8);
     d.habitat = maxDict(x.habitat, y.habitat);
     d.chests = Object.fromEntries([...new Set([...Object.keys(x.chests || {}), ...Object.keys(y.chests || {})])].map((k) => [k, true]));
@@ -172,11 +181,12 @@ export function mergeStates(stored, incoming) {
   const out = { ...b };
   for (const k of ['xp', 'earned', 'spent', 'bestCombo', 'lastSessionAt']) out[k] = maxNum(a[k], b[k]) || 0;
   for (const k of ['totals', 'caught', 'lureBought', 'lureUsed']) out[k] = maxDict(a[k], b[k]);
-  for (const k of ['firstCaught', 'badges', 'shieldDays']) {
+  for (const k of ['firstCaught', 'badges', 'shieldDays', 'restDays', 'bossWins']) {
     const m = { ...(a[k] || {}) };
     for (const [key, day] of Object.entries(b[k] || {})) m[key] = key in m ? (m[key] < day ? m[key] : day) : day;
     out[k] = m;
   }
+  trimRest(out);
   const sa = a.streak || {}, sb = b.streak || {};
   const la = sa.last || '', lb = sb.last || '';
   out.streak = la > lb ? sa : lb > la ? sb : { last: sb.last, count: maxNum(sa.count, sb.count) || 0 };
@@ -255,7 +265,7 @@ export function missedWorkdays(s, now = new Date()) {
   const last = s.streak && s.streak.last;
   if (!last) return [];
   const end = dayKey(now);
-  const covered = s.shieldDays || {};
+  const covered = { ...(s.shieldDays || {}), ...(s.restDays || {}) }; // a rest day is never a missed day
   const out = [];
   let d = addDays(parseDay(last), 1);
   for (let i = 0; dayKey(d) < end; i++, d = addDays(d, 1)) {
@@ -277,8 +287,27 @@ export function streakState(s, now = new Date()) {
   if (!st.last || !st.count) return base;
   if (st.last >= today) return Object.assign(base, { count: st.count, alive: true, today: true });
   const missed = missedWorkdays(s, now);
-  if (missed.length <= held) return Object.assign(base, { count: st.count, alive: true, needed: missed });
+  if (missed.length <= held) return Object.assign(base, { count: st.count, alive: true, today: rested(s, now), needed: missed });
   return Object.assign(base, { needed: missed, lost: st.count, repair: missed.length <= STREAK.maxHeld ? missed.length - held : 0 });
+}
+
+// ---------- Rest days ----------
+// Resting always keeps the streak alive. The first REST.counted rest days in any 7 also add a streak day and pay out,
+// exactly like a fight day; after that rest still protects, there is just nothing more to earn by it.
+export const rested = (s, now = new Date()) => !!(s.restDays || {})[dayKey(now)];
+export function restsLately(s, now = new Date()) {
+  const from = dayKey(addDays(now, -6)), to = dayKey(now);
+  return Object.keys(s.restDays || {}).filter((k) => k >= from && k <= to).length;
+}
+export function takeRest(s, kind = 'rest', now = new Date()) {
+  if (!s.restDays) s.restDays = {};
+  if (rested(s, now)) return { already: true, counted: false, streak: null };
+  const counted = restsLately(s, now) < REST.counted;
+  const streak = counted ? touchStreak(s, now) : null;
+  s.restDays[dayKey(now)] = kind;
+  s.totals.restDays = (s.totals.restDays || 0) + 1;
+  if (counted) { addPounds(s, REST.pounds); s.xp += REST.xp; }
+  return { already: false, counted, streak };
 }
 
 export const currentStreak = (s, now = new Date()) => streakState(s, now).count;
@@ -390,8 +419,8 @@ export function checkBadges(state, ctx = {}) {
   if (t.reps >= 1000) give('thousand');
   if (t.micReps >= 100) give('loud');
   if (uniqueCaught(state) >= 10) give('collector');
-  if (Object.keys(HABITATS).some((h) => { const p = habitatProgress(state, h); return p.got === p.total; })) give('habitat-hero');
-  if (uniqueCaught(state) >= MONSTERS.length) give('all');
+  if (CORE_HABITATS.some((h) => { const p = habitatProgress(state, h); return p.got === p.total; })) give('habitat-hero');
+  if (CORE_MONSTERS.every((m) => state.caught[m.id])) give('all');
   if (MONSTERS.some((m) => m.rarity === 'legendary' && state.caught[m.id])) give('legend');
   if (state.streak.count >= 7) give('week');
   if (getDay(state).punches.length >= 8) give('full-card');
@@ -401,5 +430,10 @@ export function checkBadges(state, ctx = {}) {
   if (Object.values(state.caught).some((c) => tierFor(c) && tierFor(c).id === 'gold')) give('gold-card');
   if ((t.meetingSessions || 0) >= 10) give('ninja');
   if ((t.shares || 0) >= 1) give('show-off');
+  if ((t.versionSessions || 0) >= 5) give('my-way');
+  if ((t.calmSessions || 0) >= 10) give('cool');
+  if ((t.restDays || 0) >= 5) give('rested');
+  if ((t.walks || 0) >= 5) give('fresh-air');
+  if (Object.keys(state.bossWins || {}).length) give('boss');
   return earned;
 }

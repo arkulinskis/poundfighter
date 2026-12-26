@@ -92,7 +92,7 @@ export function monsterSVG(monster, { className = '' } = {}) {
   const accessoryRoll = r();
   let accessory = null;
   if (rarity === 'legendary') accessory = 'crown';
-  else if (accessoryRoll < 0.5) accessory = { bedroom: 'nightcap', office: 'tie', lounge: 'headphones' }[habitat];
+  else if (accessoryRoll < 0.5) accessory = { bedroom: 'nightcap', office: 'tie', lounge: 'headphones', outdoors: 'leaf', nook: 'nightcap' }[habitat];
 
   const topFeature = accessory === 'nightcap' || accessory === 'crown' ? pick(['none', 'ears']) : pick(['horns', 'antenna', 'ears', 'tuft', 'none', 'horns']);
 
@@ -152,7 +152,7 @@ export function monsterSVG(monster, { className = '' } = {}) {
     eyeCount === 2 ? [[cx - rx * 0.33, eyeY, range(10, 14)], [cx + rx * 0.33, eyeY, range(10, 14)]] :
     [[cx - rx * 0.4, eyeY + 2, 9], [cx, eyeY - 8, 11], [cx + rx * 0.4, eyeY + 2, 9]];
   const lookX = range(-0.35, 0.35), lookY = range(-0.2, 0.3);
-  const sleepy = habitat === 'bedroom' && rarity !== 'legendary' && r() < 0.65;
+  const sleepy = habitat === 'nook' || habitat === 'bedroom' && rarity !== 'legendary' && r() < 0.65;
   for (const [ex, ey, er] of eyes) {
     parts.push(`<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er)}" fill="#fff" stroke="${ink}" stroke-width="2.5"/>`);
     parts.push(`<circle cx="${f(ex + lookX * er)}" cy="${f(ey + lookY * er)}" r="${f(er * 0.5)}" fill="${ink}"/>`);
@@ -217,6 +217,9 @@ export function monsterSVG(monster, { className = '' } = {}) {
   } else if (accessory === 'headphones') {
     parts.push(`<path d="M${f(cx - rx * 0.92)},${f(cy - ry * 0.25)} Q${cx},${f(top - 38)} ${f(cx + rx * 0.92)},${f(cy - ry * 0.25)}" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>`);
     for (const s of [-1, 1]) parts.push(`<rect x="${f(cx + s * rx * 0.92 - 8)}" y="${f(cy - ry * 0.25 - 6)}" width="16" height="24" rx="7" fill="${accent}" stroke="${ink}" stroke-width="2.5"/>`);
+  } else if (accessory === 'leaf') {
+    parts.push(`<path d="M${cx},${f(top + 6)} Q${f(cx + 2)},${f(top - 10)} ${f(cx + 6)},${f(top - 16)}" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+    parts.push(`<path d="M${f(cx + 5)},${f(top - 14)} q4,-24 34,-20 q-6,26 -34,20Z" fill="hsl(105 50% 52%)" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`);
   } else if (accessory === 'crown') {
     const cw = 26, cyy = top - 4;
     parts.push(`<path d="M${cx - cw},${f(cyy + 6)} L${cx - cw - 4},${f(cyy - 20)} L${cx - cw / 2},${f(cyy - 6)} L${cx},${f(cyy - 26)} L${cx + cw / 2},${f(cyy - 6)} L${cx + cw + 4},${f(cyy - 20)} L${cx + cw},${f(cyy + 6)}Z" fill="#ffc531" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`);

@@ -191,7 +191,7 @@
 .pfs-poster { text-align: center; padding: 16mm 18mm; } .pfs-poster h1 { font-size: 17mm; } .pfs-lead { font-size: 7mm; margin-top: 3mm !important; }
 .pfs-big { width: 118mm; height: 118mm; margin: 2mm auto 4mm; } .pfs-poster h2 { font-size: 8mm; } .pfs-about { font-size: 5mm; margin-top: 3mm !important; }
 .pfs-link { display: inline-block; margin-top: 7mm !important; padding: 3mm 6mm; border: .8mm solid #111; border-radius: 3mm; font-size: 6mm; font-weight: 800; overflow-wrap: anywhere; } .pfs-small { font-size: 3.7mm; margin-top: 6mm !important; }
-.pfs-four { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 10mm; margin: 6mm 8mm; } .pfs-four figure { margin: 0; } .pfs-four .monster-svg { width: 62mm; height: 62mm; margin: 0 auto; } .pfs-four figcaption { display: grid; font-size: 4.2mm; }
+.pfs-four { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 10mm; margin: 6mm 8mm; } .pfs-four figure { margin: 0; } .pfs-four .monster-svg { width: 56mm; height: 56mm; margin: 0 auto; } .pfs-four figcaption { display: grid; font-size: 4.2mm; }
 #pf-print { display: none; }
 @media print {
   html.pf-printing, html.pf-printing body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; color-scheme: light; }
@@ -206,3 +206,4 @@
 :where(.nd-pf-page > div, .nd-pf-page > anvil-dropzone > div) { display: grid; gap: 16px; }
 .nd-pf-line > .nd-pf-seg { flex: 0 1 420px; min-width: min(100%, 300px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nd-pf-two .nd-pf-line .field { flex: 1 1 110px; }
+@media (max-width: 560px) { .nd-pf-boss { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } .nd-pf-boss-text p { font-size: 15px; } }

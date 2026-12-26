@@ -557,6 +557,10 @@ def _link(team):
 VOLUNTARY = 'Joining is up to you. Nobody sees who does what, not even me: the app only shows team totals.'
 
 
+def _the(name):
+  return name if name.startswith('The ') else 'the ' + name
+
+
 def _texts(team, v):
   """Texts to copy. None of them may push anyone, name anyone or link taking part to pay, insurance or performance."""
   link, name = _link(team), team['name']
@@ -565,8 +569,8 @@ def _texts(team, v):
                   'and the whole team wears the monster down together. Rest days count too, and every move has a seated, a standing and a low-impact version.\n\n%s '
                   'No work email, no weight, no health questions. A nickname is enough.\n\n%s\n\nIf you have pain or a health condition, ask your doctor or physio what suits you.' % (name, VOLUNTARY, link)}]
   for w in v['weeks']:
-    out.append({'id': 'week%d' % w['number'], 'title': 'Week %d: %s' % (w['number'], w['title']), 'when': 'Monday, ' + w['week'],
-                'text': 'Week %d: the %s has moved in. %s\n\nOpen to anyone who feels like it, whenever it suits you: %s' % (w['number'], w['name'], w['about'], link)})
+    out.append({'id': 'week%d' % w['number'], 'title': 'Week %d: %s' % (w['number'], w['title']), 'when': _date(w['week']).strftime('Monday, %d %B').replace(' 0', ' '),
+                'text': 'Week %d: %s has moved in. %s\n\nOpen to anyone who feels like it, whenever it suits you: %s' % (w['number'], _the(w['name']), w['about'], link)})
   won, hits = [w for w in v['weeks'] if w['won']], sum(w['hits'] for w in v['weeks'])
   done = 'Together, %s landed %d hits and sent home %d of 4 monsters.' % (name, hits, len(won)) if hits else 'The four weeks are over.'
   out.append({'id': 'thanks', 'title': 'Thank you', 'when': 'After week 4',
@@ -713,13 +717,13 @@ def org_post(ref, what):
   if what == 'hello':
     return _send(team, '%s takes on a monster a week' % team['name'], 'One short move lands a hit. ' + VOLUNTARY, 'Have a look')
   if what == 'week':
-    return _send(team, 'This week: the %s' % b[1], '%s. %s' % (b[2], b[3]), 'Land a hit')
+    return _send(team, 'This week: %s' % _the(b[1]), '%s. %s' % (b[2], b[3]), 'Land a hit')
   if what == 'result':
     w = v['boss']
     if not w['shown']:
       return _fail('There is no team total to share yet. It appears once %d different people have joined in.' % MIN_PEOPLE)
     text = 'We wore it down together: %d hits.' % w['hits'] if w['won'] else '%d hits so far, %d to go. If it wanders off on Sunday, nothing is lost.' % (w['hits'], w['left'])
-    return _send(team, 'Team against the %s' % w['name'], text, 'Land a hit')
+    return _send(team, 'Team against %s' % _the(w['name']), text, 'Land a hit')
   return _fail('Unknown message.')
 
 

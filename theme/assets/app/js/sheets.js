@@ -57,7 +57,7 @@ function result(format, o, d) {
     <p class="pfs-lead">${hits ? `landed ${fmtNum(hits)} hits together` : 'took on four monsters together'}</p>
     <div class="pfs-four">${weeks.map((w) => `<figure>${monsterSVG(MONSTER_BY_ID[w.monster] || CORE_MONSTERS[0])}<figcaption><b>${esc(w.name)}</b><span>${w.won ? 'Sent home' : 'Wandered off'}</span><span>${w.shown ? `${fmtNum(w.hits)} hits` : 'Too few people for a total'}</span></figcaption></figure>`).join('')}</div>
     <h2>Thank you to everyone who joined in, and to everyone who cheered.</h2>
-    <p class="pfs-small">These are team totals. Nobody's own figures exist outside their own device and account.</p>${foot(d, 'PoundFighter')}`);
+    <p class="pfs-small">These are team totals. Nobody's own figures exist outside their own device and account.</p>`);
 }
 
 /** {html, pages, count} */

@@ -1,0 +1,52 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head" anvil:name="out_box">
+        <h1>Wear a monster down together</h1>
+        <p class="nd-pf-lead">Every fight, walk and rest day lands a hit on this week's boss. Teams only ever see one number: the total.</p>
+        <div class="nd-pf-two">
+          <div>
+            <h2>I have a code</h2>
+            <label class="field"><span>Team code</span><anvil-component type="TextBox" name="code_box" prop:placeholder="ABCD2345"></anvil-component></label>
+            <div class="nd-pf-btns"><anvil-component type="Button" name="code_button" prop:text="Look it up" prop:role='["btn", "primary"]'></anvil-component></div>
+          </div>
+          <div>
+            <h2>Start one</h2>
+            <p>Up to 10 people play for free. Send the link, that is all it takes.</p>
+            <div class="nd-pf-btns"><a class="btn" href="#office">Start a team</a></div>
+          </div>
+        </div>
+      </div>
+      <div anvil:name="in_box">
+        <h1 anvil:dom-node="name">Team</h1>
+        <p class="muted" anvil:dom-node="people"></p>
+        <anvil-component type="PoundFighter.Components.Boss" name="boss"></anvil-component>
+        <p class="nd-pf-mine"><b anvil:dom-node="mine"></b> <span class="muted" anvil:dom-node="waiting"></span></p>
+        <div class="nd-pf-btns"><a class="btn primary" href="#home">Land a hit</a><a class="btn" anvil:name="organise_link" href="#organise">Organise</a></div>
+
+        <section class="nd-pf-sec">
+          <h2>Two-minute break</h2>
+          <p class="muted">Say you are getting up for a moment. Whoever feels like it joins in.</p>
+          <ul class="nd-pf-rows" anvil:name="breaks_box"><anvil-component type="RepeatingPanel" name="breaks_panel" prop:item_template="PoundFighter.Items.BreakRow" prop:role='["contents"]'></anvil-component></ul>
+          <div class="set-row"><span><b>Show my nickname on it</b><span class="small muted">Off: it just says someone started one.</span></span><button type="button" class="switch" role="switch" aria-label="Show my nickname on it" anvil:name="named_switch" anvil:on-dom:click="self.named_click"><i></i></button></div>
+          <div class="set-row" anvil:name="post_row"><span><b>Tell the channel</b><span class="small muted" anvil:dom-node="post_hint">Posts one message in the team's channel.</span></span><button type="button" class="switch" role="switch" aria-label="Tell the channel" anvil:name="post_switch" anvil:on-dom:click="self.post_click"><i></i></button></div>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="break_button" prop:text="Start a two-minute break" prop:role='["btn"]'></anvil-component></div>
+        </section>
+
+        <section class="nd-pf-sec" anvil:name="weeks_box"><h2 anvil:dom-node="weeks_title">The four weeks</h2><ul class="nd-pf-rows"><anvil-component type="RepeatingPanel" name="weeks_panel" prop:item_template="PoundFighter.Items.WeekRow" prop:role='["contents"]'></anvil-component></ul></section>
+        <section class="nd-pf-sec" anvil:name="past_box"><h2>Earlier bosses</h2><p anvil:dom-node="past"></p></section>
+        <section class="nd-pf-sec" anvil:name="names_box"><h2>On show</h2><p class="muted">People who chose to show their nickname. It says nothing about who does what.</p><ul class="nd-pf-names"><anvil-component type="RepeatingPanel" name="names_panel" prop:item_template="PoundFighter.Items.NameTag" prop:role='["contents"]'></anvil-component></ul></section>
+
+        <section class="nd-pf-sec">
+          <h2>Me in this team</h2>
+          <label class="field nd-pf-short"><span>Nickname</span><anvil-component type="TextBox" name="nick_box" prop:placeholder=""></anvil-component></label>
+          <div class="set-row"><span><b>Show my nickname to the team</b><span class="small muted">Off: nobody can tell you are here.</span></span><button type="button" class="switch" role="switch" aria-label="Show my nickname to the team" anvil:name="show_switch" anvil:on-dom:click="self.show_click"><i></i></button></div>
+          <anvil-component type="Label" name="message" prop:visible="false" prop:role='["msg-error"]'></anvil-component>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="leave_button" prop:text="Leave the team" prop:role='["btn", "danger"]'></anvil-component></div>
+        </section>
+      </div>
+      <section class="nd-pf-sec" anvil:name="runs_box"><h2>Teams you run</h2><div class="nd-pf-btns" anvil:dom-node="runs"></div></section>
+      <p class="small muted nd-pf-health">Move in ways that feel fine. If you have pain, are pregnant or live with a health condition, ask your doctor or physio which moves suit you. PoundFighter is a game, not medical advice.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

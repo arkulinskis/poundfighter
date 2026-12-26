@@ -7,16 +7,16 @@
 // and call PF.act(name, value) for every change. Python sets PF.hooks (toast, saved, finished, quit, confirmEnd,
 // afterSession) so the engine can reach the app.
 
-import * as D from './data.js';
-import { monsterSVG, seeded } from './monster-art.js';
-import { RepDetector, dbToMeter } from './mic.js';
-import { sfx, configureSfx, getAudioContext } from './sfx.js';
-import * as store from './store.js';
-import { esc, $, fmtNum, fmtTime, I, coin } from './ui.js';
-import { versionOf, versionsFor, VERSION_LIST } from './moves.js';
-import { mountFigure } from './figure.js';
-import * as gaps from './gaps.js';
-import * as sheets from './sheets.js';
+import * as D from './data.js?v=5';
+import { monsterSVG, seeded } from './monster-art.js?v=5';
+import { RepDetector, dbToMeter } from './mic.js?v=5';
+import { sfx, configureSfx, getAudioContext } from './sfx.js?v=5';
+import * as store from './store.js?v=5';
+import { esc, $, fmtNum, fmtTime, I, coin } from './ui.js?v=5';
+import { versionOf, versionsFor, VERSION_LIST } from './moves.js?v=5';
+import { mountFigure } from './figure.js?v=5';
+import * as gaps from './gaps.js?v=5';
+import * as sheets from './sheets.js?v=5';
 
 export const APP_VERSION = '5.0.0';
 
@@ -295,6 +295,7 @@ function shop() {
       const using = S.arena === a.id;
       return { id: a.id, name: a.name, on: using, owned: owned || !!a.pack, price: a.price, pack: !!a.pack, state: using ? 'Using' : a.pack ? (packOpen ? 'Use' : 'Fighter Pack') : using ? 'Using' : owned ? 'Use' : `£${fmtNum(a.price)}` };
     }),
+    looks: D.LOOKS.map((l) => { const on = lookNow() === l.id; return { id: l.id, name: l.name, on, state: on ? 'Using' : !l.pack || packOpen ? 'Use' : 'Fighter Pack' }; }),
     shield: (() => {
       const held = store.shieldsHeld(S);
       const st = store.streakState(S);
@@ -317,6 +318,7 @@ function me() {
       ['Sessions', fmtNum(t.sessions)], ['Captured', fmtNum(t.captures)], ['Best combo', `×${S.bestCombo}`]].map(([label, value]) => ({ label, value })),
     badges: D.BADGES.map((b) => ({ id: b.id, name: b.name, desc: b.desc, on: !!S.badges[b.id] })),
     badgeCount: Object.keys(S.badges).length, badgeTotal: D.BADGES.length,
+    versions: VERSION_LIST.map((v) => ({ id: v.id, name: v.name, on: (S.settings.version || 'shown') === v.id })),
     settings: { mic: !!st.mic, sound: !!st.sound, music: st.music !== false, vibrate: !!st.vibrate,
       sensitivity: 36 - st.sensitivity, sensLabel: sensLabel(st.sensitivity), minGap: st.minGap, gapLabel: `${(st.minGap / 1000).toFixed(2)}s` },
     reminders: Object.assign({}, st.reminders),
@@ -482,6 +484,14 @@ Object.assign(ACTIONS, {
     persist();
     return { ok: true, counted: r.counted, guest: guest ? { id: guest.id, name: D.MONSTER_BY_ID[guest.id].name, isNew: guest.isNew } : null,
       streak: S.streak.count, shield: !!(r.streak && r.streak.shieldEarned), badges: badges.map((b) => b.name) };
+  },
+  look: (id) => {
+    const l = D.LOOKS.find((x) => x.id === id);
+    if (!l) return { ok: false, msg: 'Unknown look' };
+    if (l.pack && !packOpen) return { ok: false, pack: true };
+    S.settings.look = id;
+    persist();
+    return { ok: true };
   },
   walkStart: (mins) => { store.deviceSet({ walkStart: Date.now(), walkMins: Number(mins) || 10 }); return { ok: true }; },
   walkCancel: () => { store.deviceSet({ walkStart: 0 }); return { ok: true }; },
@@ -1135,9 +1145,10 @@ function warmView() {
   const n = today ? Math.min(WARM_REPS, w.n || 0) : 0;
   const done = n >= WARM_REPS;
   return { n, total: WARM_REPS, done, id, name: done ? D.MONSTER_BY_ID[id].name : '', isNew: !!(done && w.isNew), first: !S.totals.sessions && !done, voice: warm.voice,
-    voiceOk: detector.supported, office: officeMonsters(), caught: store.uniqueCaught(S), total36: D.MONSTERS.length };
+    voiceOk: detector.supported, look: lookNow(), office: officeMonsters(), caught: store.uniqueCaught(S), total36: D.MONSTERS.length };
 }
 // Who stands around in the 3D office: the latest and rarest catches first
+const lookNow = () => { const l = D.LOOKS.find((x) => x.id === (S.settings.look || '')); return l && (!l.pack || packOpen) ? l.id : ''; };
 function officeMonsters() {
   const rank = (m) => D.RARITY_ORDER.indexOf(m.rarity) * 10 + (S.firstCaught[m.id] || '').localeCompare('2026-12-01');
   return D.MONSTERS.filter((m) => S.caught[m.id]).sort((a, b) => rank(b) - rank(a)).slice(0, 12).map((m) => ({ id: m.id, name: m.name, rarity: m.rarity }));
@@ -1852,6 +1863,7 @@ window.PF = {
   warmHit: (source) => warmHit(source || 'tap'),
   warmVoice,
   gapsFrom,
+  fileText: async (input) => { const f = input.files[0]; const t = f && f.size < 2e7 ? await f.text() : ''; input.value = ''; return t; },
   gapsSaved: () => J(store.deviceGet().gaps || null),
   gapsFile: (text) => { saveFile('two-minute-moves.ics', gaps.calendarFile(new Date(), JSON.parse(text), location.origin), 'text/calendar'); return true; },
   // The key a team knows this browser by: random, made here, never derived from anything about the player
@@ -1867,7 +1879,7 @@ window.PF = {
   printSheet: (kind, text) => sheets.print(kind, JSON.parse(text || '{}'), sheetData()),
   copy: (text) => navigator.clipboard.writeText(text).then(() => true, () => false),
   summary: () => J(summary()),
-  art: (id) => (D.MONSTER_BY_ID[id] ? monsterSVG(D.MONSTER_BY_ID[id]) : ''),
+  art: (id, how) => (D.MONSTER_BY_ID[id] ? monsterSVG(how === 'asleep' ? { ...D.MONSTER_BY_ID[id], habitat: 'nook' } : D.MONSTER_BY_ID[id]) : ''),
   act,
   // Call inside a tap (iPhone only lets sound start from a user gesture)
   unlock: () => { try { getAudioContext(); } catch (e) { /* no audio */ } return true; },

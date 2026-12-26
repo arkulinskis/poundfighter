@@ -45,7 +45,9 @@ class LifetimeOffer(LifetimeOfferTemplate):
     def buy_button_click(self, **event_args):
         if self.s.get("state") == "signed_out":
             self.raise_event("x-close-alert", value=None)
-            window.location.hash = "#auth"
+            from ..Auth import Auth  # this app signs in with a dialog, not a page
+            if alert(Auth(mode="signin"), buttons=[], role="app-dialog", dismissible=True):
+                lifetime.offer()
             return
         self.buy_button.enabled = False
         self.buy_button.text = "Opening Stripe..."

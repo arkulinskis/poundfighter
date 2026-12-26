@@ -111,6 +111,12 @@ def short_date(iso):
     return "%d %s" % (int(d), MONTHS[int(m) - 1])
 
 
+def day_key():
+    """Today where the player is, as '2026-12-26'."""
+    d = window.Date()
+    return "%04d-%02d-%02d" % (d.getFullYear(), d.getMonth() + 1, d.getDate())
+
+
 def month_year(iso):
     if not iso:
         return ""

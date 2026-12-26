@@ -148,6 +148,17 @@ def note_activity():
             pass
 
 
+def note_rest():
+    """A rest day: no reminder before tomorrow."""
+    d = pf.device()
+    if d.get("reminders") == "push" and d.get("pushEndpoint"):
+        now = window.Date()
+        try:
+            anvil.server.call_s("push_rest", d["pushEndpoint"], 1440 - now.getHours() * 60 - now.getMinutes())
+        except Exception:
+            pass
+
+
 def after_session():
     note_activity()
     d = pf.device()

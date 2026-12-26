@@ -73,10 +73,11 @@ def _toast(message, kind=None):
     state.toast(message, "error" if kind in ("error", "warn") else kind)
 
 
-def _finished(did_something):
-    from . import reminders, router
+def _finished(did_something, caught=1):
+    from . import reminders, router, teams
     router.go("summary")
     if did_something:
+        teams.hit(max(1, min(3, int(caught or 1))))
         reminders.after_session()
 
 

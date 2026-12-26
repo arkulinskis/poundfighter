@@ -1,0 +1,35 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head">
+        <h1 anvil:dom-node="title">Join a team</h1>
+        <p class="nd-pf-lead" anvil:dom-node="lead"></p>
+      </div>
+      <div anvil:name="join_box">
+        <div class="nd-pf-two">
+          <div>
+            <h2>What others see</h2>
+            <ul class="nd-pf-ticks">
+              <li>One number for the whole team, and only once at least 5 people have added to it.</li>
+              <li>Your nickname, if you switch that on.</li>
+            </ul>
+          </div>
+          <div>
+            <h2>What nobody sees</h2>
+            <ul class="nd-pf-ticks no">
+              <li>Your own hits, or whether you did anything. Not even the organiser.</li>
+              <li>Your monsters, your streak, your email.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="muted">Joining is your choice, and you can leave with one click. There is no ranking.</p>
+        <label class="field nd-pf-short"><span>Nickname (2 to 20 letters, not your email)</span><anvil-component type="TextBox" name="nick_box" prop:placeholder="Stapler Steve"></anvil-component></label>
+        <div class="set-row"><span><b>Show my nickname to the team</b><span class="small muted">You can change this at any time.</span></span><button type="button" class="switch" role="switch" aria-label="Show my nickname to the team" anvil:name="show_switch" anvil:on-dom:click="self.show_click"><i></i></button></div>
+        <anvil-component type="Label" name="message" prop:visible="false" prop:role='["msg-error"]'></anvil-component>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="join_button" prop:text="Join the team" prop:role='["btn", "primary"]'></anvil-component><a class="btn" href="#home">Not for me</a></div>
+      </div>
+      <div class="nd-pf-btns" anvil:name="else_box"><a class="btn primary" href="#team">My team</a><a class="btn" href="#home">Play alone</a></div>
+      <p class="small muted nd-pf-health">Move in ways that feel fine. If you have pain, are pregnant or live with a health condition, ask your doctor or physio which moves suit you. PoundFighter is a game, not medical advice.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

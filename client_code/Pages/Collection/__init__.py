@@ -5,7 +5,7 @@ from ... import pf
 
 
 class Collection(CollectionTemplate):
-    """#collection/<habitat> (bedroom, office, lounge): the 36 monsters by habitat; caught ones show their portrait,
+    """#collection/<habitat> (bedroom, office, lounge, outdoors, nook): the monsters by habitat; caught ones show their portrait,
     card tier and catch count, the rest a silhouette (Legendaries a "?"). A card opens Dialogs/Monster."""
 
     def __init__(self, args=(), **properties):

@@ -17,8 +17,11 @@ if state.me():
     legal.refresh_soon()
 pf.start()
 reminders.start()
+from . import teams
 from . import lifetime  # one-time unlock: free until the App Secret stripe_secret_key is set
 lifetime.handle_return()
+pf.engine().setPack(lifetime.unlocked())  # the Fighter Pack's arenas and office looks
+teams.office_return()
 router.start()
 if state.me():
     window.setTimeout(pf.sync_now, 300)

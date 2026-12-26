@@ -1,0 +1,15 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page nd-pf-wide">
+      <div class="nd-pf-head"><h1>Monsters for your lunch box</h1><p class="nd-pf-lead" anvil:dom-node="lead"></p></div>
+      <div class="nd-pf-line">
+        <div class="seg nd-pf-seg" role="group" aria-label="What to print"><anvil-component type="RepeatingPanel" name="kinds_panel" prop:item_template="PoundFighter.Items.Pick" prop:role='["contents"]'></anvil-component></div>
+        <label class="field nd-pf-paper"><span>Paper</span><anvil-component type="DropDown" name="paper_box"></anvil-component></label>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "primary"]'></anvil-component></div>
+      </div>
+      <p class="nd-pf-empty" anvil:dom-node="empty"></p>
+      <div class="nd-pf-sheets" anvil:dom-node="sheets" aria-label="Preview"></div>
+      <p class="small muted">Prints on plain or sticker paper. In the print window, choose no margins and 100% size. "Save as PDF" works too.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -9,7 +9,7 @@ process.env.TZ = 'America/Toronto';
 const JS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'theme', 'assets', 'app', 'js');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-gaps-'));
 for (const n of ['store', 'data', 'monster-art', 'gaps', 'moves', 'figure']) {
-  fs.writeFileSync(path.join(tmp, n + '.mjs'), fs.readFileSync(path.join(JS, n + '.js'), 'utf8').replace(/from '\.\/([\w-]+)\.js'/g, "from './$1.mjs'"));
+  fs.writeFileSync(path.join(tmp, n + '.mjs'), fs.readFileSync(path.join(JS, n + '.js'), 'utf8').replace(/from '\.\/([\w-]+)\.js(?:\?v=\d+)?'/g, "from './$1.mjs'"));
 }
 const get = (n) => import(pathToFileURL(path.join(tmp, n + '.mjs')).href);
 const G = await get('gaps'), D = await get('data'), V = await get('moves'), F = await get('figure'), S = await get('store');

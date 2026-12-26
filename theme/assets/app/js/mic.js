@@ -5,7 +5,7 @@
 // that baseline. After a rep it waits until the sound falls back down
 // (re-arm) and a minimum gap has passed, so one grunt only counts once.
 
-import { getAudioContext } from './sfx.js';
+import { getAudioContext } from './sfx.js?v=5';
 
 const FLOOR_DB = -90;
 const MIN_TRIGGER_DB = -62; // never trigger on near-silence, even in a very quiet room

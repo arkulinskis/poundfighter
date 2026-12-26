@@ -256,6 +256,15 @@ export const ARENAS = [
   { id: 'arcade', name: 'After-Hours Arcade', price: 0, pack: true },
 ];
 
+// How the 3D desk on Home looks (theme/assets/pf-nd.js draws them)
+export const LOOKS = [
+  { id: '', name: 'Evening office' },
+  { id: 'loft', name: 'Brick loft', pack: true },
+  { id: 'greenhouse', name: 'Greenhouse', pack: true },
+  { id: 'cabin', name: 'Snowed-in cabin', pack: true },
+  { id: 'neon', name: 'Neon nights', pack: true },
+];
+
 // Daily quest templates. `metric` reads from today's day-record.
 export const QUEST_TEMPLATES = [
   { type: 'reps', metric: 'reps', targets: [30, 50, 80], text: (n) => `Pound out ${n} reps`, reward: 40 },

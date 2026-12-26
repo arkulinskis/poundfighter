@@ -90,6 +90,11 @@
 
       <section class="panel settings">
         <div class="panel-head"><h2>Settings</h2></div>
+        <div class="set-col">
+          <span><b>My version of the moves</b></span>
+          <div class="seg nd-pf-seg four" role="group" aria-label="My version of the moves"><anvil-component type="RepeatingPanel" name="versions_panel" prop:item_template="PoundFighter.Items.Pick" prop:role='["contents"]'></anvil-component></div>
+          <span class="small muted">Every version catches the same monsters and earns the same.</span>
+        </div>
         <div class="set-row">
           <span><b>Voice reps</b><span class="small muted">Count a rep when the mic hears a sound well above the room's background noise.</span></span>
           <button type="button" class="switch" role="switch" aria-label="Voice reps" anvil:name="mic_switch" anvil:on-dom:click="self.mic_click"><i></i></button>
@@ -122,6 +127,10 @@
         <div class="set-row">
           <span><b>Submit feedback</b><span class="small muted">Report a bug or suggest an idea.</span></span>
           <anvil-component type="Button" name="feedback_button" prop:text="Open" prop:role='["btn", "small"]'></anvil-component>
+        </div>
+        <div class="set-row" anvil:name="pack_row">
+          <span><b>Fighter Pack</b><span class="small muted" anvil:dom-node="pack_text">Trading cards, three arenas and four office looks. One payment.</span></span>
+          <anvil-component type="Button" name="pack_button" prop:text="Have a look" prop:role='["btn", "small"]'></anvil-component>
         </div>
         <div class="set-row" anvil:name="reset_row">
           <span><b>Reset progress</b><span class="small muted">Wipes the progress saved on this device.</span></span>

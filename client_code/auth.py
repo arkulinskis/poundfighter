@@ -92,6 +92,8 @@ def sign_out():
         pf.sync_now()
     except Exception:
         pass
+    from . import teams
+    teams.forget()
     anvil.users.logout()
     legal.signed_out()
     state.set_me(None)

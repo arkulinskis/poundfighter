@@ -1,15 +1,15 @@
 <anvil-form layout="PoundFighter.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page">
+    <div class="page nd-pf-page nd-pf-wide">
       <section class="page-head">
         <h1>Collection</h1>
-        <p class="muted" anvil:dom-node="count">0 of 36 monsters captured</p>
+        <p class="muted" anvil:dom-node="count">0 monsters captured</p>
         <div class="bar big gold" role="progressbar" aria-label="Monsters captured" anvil:dom-node="bar"><i anvil:dom-node="fill"></i></div>
       </section>
       <nav class="htabs" aria-label="Habitats">
         <anvil-component type="RepeatingPanel" name="tabs_panel" prop:item_template="PoundFighter.Items.HabitatTab" prop:role='["contents"]'></anvil-component>
       </nav>
-      <p class="muted small habitat-blurb" anvil:dom-node="blurb"></p>
+      <div class="nd-pf-line"><p class="muted habitat-blurb" anvil:dom-node="blurb"></p><a class="btn small" href="#stickers"><i class="ic ic-printer"></i> Print mine</a></div>
       <div class="cards">
         <anvil-component type="RepeatingPanel" name="cards_panel" prop:item_template="PoundFighter.Items.MonsterCard" prop:role='["contents"]'></anvil-component>
       </div>

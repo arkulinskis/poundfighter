@@ -11,8 +11,9 @@ class DayCell(DayCellTemplate):
         super().__init__(**properties)
         i = self.item
         cell = self.dom_nodes["cell"]
-        cell.className = "cal-cell lv-%d" % i["lv"] + "".join(" " + k for k in ("shield", "rest", "today", "future") if i.get(k))
+        cell.className = "cal-cell lv-%d" % i["lv"] + "".join(" " + k for k in ("slept", "shield", "rest", "today", "future") if i.get(k))
         cell.setAttribute("title", i["title"])
         cell.setAttribute("aria-label", i["title"])
-        self.shield.visible = bool(i["shield"])
+        self.shield.visible = bool(i["shield"] or i.get("slept"))
+        self.shield.classes.update({"ic-shield": not i.get("slept"), "ic-bed": bool(i.get("slept"))})
         self.dom_nodes["day"].textContent = str(i["day"])

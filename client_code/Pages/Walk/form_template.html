@@ -1,0 +1,23 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head"><h1 anvil:dom-node="title">Go outside. Something will follow you back.</h1>
+        <p class="nd-pf-lead" anvil:dom-node="lead"></p></div>
+      <div class="nd-pf-four eight" aria-hidden="true" anvil:dom-node="art"></div>
+      <div anvil:name="ready_box">
+        <p><b>Phone away while you walk, and not while crossing roads.</b> The monsters wait until you are back at your desk.</p>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="go_button" prop:text="I'm heading out" prop:role='["btn", "primary", "big"]'></anvil-component></div>
+        <section class="nd-pf-sec"><h2>Already back?</h2>
+          <p class="muted">Your word is enough. The app never asks where you are.</p>
+          <div class="nd-pf-btns" role="group" aria-label="How long were you outside?"><anvil-component type="Button" name="m5_button" prop:text="5 min" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="m10_button" prop:text="10 min" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="m15_button" prop:text="15 min" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="m20_button" prop:text="20 min or more" prop:role='["btn"]'></anvil-component></div></section>
+        <section class="nd-pf-sec"><h2>Can't get out?</h2><p>Five minutes at an open window, on a balcony or in a wheelchair round the block all count the same.</p>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="window_button" prop:text="Five minutes of fresh air, done" prop:role='["btn"]'></anvil-component></div></section>
+      </div>
+      <div anvil:name="out_box">
+        <p class="nd-pf-timer" role="timer" anvil:dom-node="timer">0 min</p>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="back_button" prop:text="I'm back" prop:role='["btn", "primary", "big"]'></anvil-component><anvil-component type="Button" name="cancel_button" prop:text="I didn't go after all" prop:role='["btn"]'></anvil-component></div>
+      </div>
+      <p class="muted" anvil:dom-node="count"></p>
+    </div>
+  </anvil-block>
+</anvil-form>

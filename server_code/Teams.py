@@ -378,6 +378,12 @@ def _org_view(team, st, n):
   return v
 
 
+@anvil.server.callable
+def office_price():
+  """What the public office page says about money."""
+  return {'gate': Lifetime.gate_on(), 'price': CFG.OFFICE_PRICE, 'free': FREE_PEOPLE, 'max': MAX_PEOPLE}
+
+
 @anvil.server.callable(require_user=True)
 @tables.in_transaction
 def team_create(name, tz):

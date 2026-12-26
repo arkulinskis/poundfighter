@@ -1,0 +1,41 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head">
+        <h1>Four weeks, four monsters, one office</h1>
+        <p class="nd-pf-lead">A team challenge made of one-minute moves. No sign-up sheet, no ranking, nobody in gym clothes. You press start on a Monday; the texts and posters are ready.</p>
+      </div>
+      <div class="nd-pf-four" aria-hidden="true" anvil:dom-node="art"></div>
+      <section class="nd-pf-sec nd-pf-two">
+        <div>
+          <h2>What you do</h2>
+          <ol class="nd-pf-steps"><li>Name the team and pick a Monday.</li><li>Paste the invitation into an email or your chat.</li><li>Print a poster and a page of monster stickers for the kitchen.</li><li>After four weeks, print the thank-you page with the team's total.</li></ol>
+        </div>
+        <div>
+          <h2>What people do</h2>
+          <p>Join by link with a nickname. Then a move when it suits them: quiet ones for shared offices, invisible ones for meetings, and every move seated, standing or low impact. Rest days land a hit too.</p>
+        </div>
+      </section>
+      <section class="nd-pf-sec nd-pf-two">
+        <div>
+          <h2>You will see</h2>
+          <ul class="nd-pf-ticks"><li>How worn down this week's monster is, as one number for everyone.</li><li>Roughly how many people joined, in steps of five.</li><li>Nicknames of people who chose to show them.</li></ul>
+        </div>
+        <div>
+          <h2>You will never see</h2>
+          <ul class="nd-pf-ticks no"><li>Who did what, or who did nothing.</li><li>Any total made by fewer than 5 people.</li><li>Emails, weight or health answers. The app never asks for them.</li></ul>
+        </div>
+      </section>
+      <p>Please keep it voluntary. Results are not a measure of anybody's work, and there is nothing here to pass on to HR, an insurer or a boss.</p>
+      <section class="nd-pf-sec nd-pf-start">
+        <h2>Start your team</h2>
+        <p anvil:dom-node="price"></p>
+        <label class="field nd-pf-short"><span>Team name</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Third Floor"></anvil-component></label>
+        <anvil-component type="Label" name="message" prop:visible="false" prop:role='["msg-error"]'></anvil-component>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="create_button" prop:text="Start a team" prop:role='["btn", "primary"]'></anvil-component></div>
+        <p class="small muted" anvil:dom-node="account_note">Organisers need a free account, so the team can't get lost. The people who join don't.</p>
+      </section>
+      <p class="small muted nd-pf-health">Move in ways that feel fine. If you have pain, are pregnant or live with a health condition, ask your doctor or physio which moves suit you. PoundFighter is a game, not medical advice.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

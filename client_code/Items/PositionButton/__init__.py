@@ -17,6 +17,6 @@ class PositionButton(PositionButtonTemplate):
         self.dom_nodes["go"].textContent = self.item.get("go") or "FIGHT"
 
     def btn_click(self, event):
-        if not self.item.get("silent"):
+        if self.item["id"] not in ("meeting", "calm"):
             pf.engine().unlock()  # first thing in the tap: iPhone only starts sound from a user gesture
         router.go("fight", self.item["id"])

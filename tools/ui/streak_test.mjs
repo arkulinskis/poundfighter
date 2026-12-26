@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const JS = path.join(HERE, '..', '..', 'theme', 'assets', 'app', 'js');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-streak-'));
 for (const name of ['store', 'data', 'monster-art']) {
-  const src = fs.readFileSync(path.join(JS, name + '.js'), 'utf8').replace(/from '\.\/([\w-]+)\.js'/g, "from './$1.mjs'");
+  const src = fs.readFileSync(path.join(JS, name + '.js'), 'utf8').replace(/from '\.\/([\w-]+)\.js(?:\?v=\d+)?'/g, "from './$1.mjs'");
   fs.writeFileSync(path.join(tmp, name + '.mjs'), src);
 }
 const store = await import(pathToFileURL(path.join(tmp, 'store.mjs')).href);

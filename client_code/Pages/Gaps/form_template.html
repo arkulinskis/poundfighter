@@ -1,0 +1,31 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head"><h1>Where does a minute fit today?</h1>
+        <p class="nd-pf-lead">Show us when you are busy and you get the free moments between your meetings, with a couple of minutes to spare on either side.</p></div>
+      <div class="nd-pf-two" anvil:name="ask_box">
+        <div>
+          <h2>Type your meetings</h2>
+          <label class="field"><span>Times, separated by commas</span><anvil-component type="TextBox" name="times_box" prop:placeholder="9-10, 10:30-11:15, 1pm-2pm"></anvil-component></label>
+          <div class="nd-pf-line"><label class="field"><span>Day starts</span><anvil-component type="DropDown" name="from_box"></anvil-component></label>
+            <label class="field"><span>Day ends</span><anvil-component type="DropDown" name="to_box"></anvil-component></label></div>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="find_button" prop:text="Find my free moments" prop:role='["btn", "primary"]'></anvil-component></div>
+        </div>
+        <div>
+          <h2>Or open a calendar file</h2>
+          <p>Export today or your whole calendar as an .ics file from Outlook, Google or Apple Calendar.</p>
+          <label class="btn nd-pf-file">Choose a file<input type="file" accept=".ics,text/calendar" anvil:dom-node="file"></label>
+          <p class="small muted">The file is read here in your browser and never sent anywhere. Titles, people and places are not even looked at, and no calendar is connected.</p>
+        </div>
+      </div>
+      <anvil-component type="Label" name="message" prop:visible="false" prop:role='["msg-error"]'></anvil-component>
+      <section class="nd-pf-sec" anvil:name="list_box">
+        <h2 anvil:dom-node="list_title">Your free moments</h2>
+        <p class="muted" anvil:dom-node="busy"></p>
+        <ul class="nd-pf-rows"><anvil-component type="RepeatingPanel" name="slots_panel" prop:item_template="PoundFighter.Items.GapRow" prop:role='["contents"]'></anvil-component></ul>
+        <div class="nd-pf-btns"><anvil-component type="Button" name="ics_button" prop:text="Add them to my calendar" prop:role='["btn", "primary"]'></anvil-component><anvil-component type="Button" name="clear_button" prop:text="Start over" prop:role='["btn"]'></anvil-component></div>
+        <p class="small muted">The calendar file has a quiet entry for each moment, two minutes long, that doesn't block your time. Only these times are kept, on this device, until tonight.</p>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

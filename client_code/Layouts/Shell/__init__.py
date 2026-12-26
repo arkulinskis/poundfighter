@@ -23,7 +23,7 @@ class Shell(ShellTemplate):
         self.tabbar.visible = bars
         self.footer.visible = page != "fight"
         self.classes.update({"no-bars": not bars, "full-screen": page == "fight"})
-        self.tab_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page or (p == "me" and page == "admin")}
+        self.tab_panel.items = [{"page": p, "label": label, "icon": icon, "on": p == page or (p == "me" and page == "admin") or (p == "team" and page in ("join", "office", "organise"))}
                                 for p, label, icon in router.NAV]
         self.refresh_bar()
 

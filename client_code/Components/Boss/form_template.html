@@ -1,0 +1,21 @@
+---
+custom_component: true
+properties:
+  - name: data
+    type: object
+    description: "boss = {monster, name, hits, hp, won, shown, left, days, updated} from the server (Teams._week_view)"
+toolbox_item:
+  title: Boss
+  group: PoundFighter
+help_text: |
+  The team's weekly boss: portrait, name, how much the whole team has worn it down. Never shows anyone's own figures.
+---
+<div class="nd-pf-boss" anvil:dom-node="root">
+  <div class="nd-pf-boss-art" anvil:dom-node="art" aria-hidden="true"></div>
+  <div class="nd-pf-boss-text">
+    <h2 anvil:dom-node="name">Meeting Kraken</h2>
+    <div class="nd-pf-hp" role="progressbar" aria-label="How worn down the boss is" aria-valuemin="0" anvil:dom-node="bar"><i anvil:dom-node="fill"></i></div>
+    <p anvil:dom-node="line"></p>
+    <p class="small muted" anvil:dom-node="note"></p>
+  </div>
+</div>

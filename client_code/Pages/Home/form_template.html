@@ -1,72 +1,98 @@
 <anvil-form layout="PoundFighter.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page home-page">
-      <section class="hero">
-        <div class="mascot shiny" role="img" aria-label="PoundFighter mascot"></div>
-        <h1 class="logo">POUND<span class="gold-text">FIGHTER</span></h1>
-        <p class="tag">Brain off, glutes on.</p>
-      </section>
-
-      <section class="panel streak-box" anvil:name="streak_box">
-        <div class="streak-main">
-          <span class="streak-flame" aria-hidden="true"><i class="ic ic-flame"></i></span>
-          <div class="streak-text"><b anvil:dom-node="streak_title">Start a streak</b><span class="small muted" anvil:dom-node="streak_sub"></span></div>
-          <span class="shield-pips" role="img" anvil:dom-node="shield_pips"></span>
-        </div>
-        <div class="week-dots" role="list" aria-label="This week">
-          <anvil-component type="RepeatingPanel" name="week_panel" prop:item_template="PoundFighter.Items.WeekDot" prop:role='["contents"]'></anvil-component>
-        </div>
-      </section>
-
-      <section class="panel install-card gold-panel" anvil:name="install_card">
-        <div class="acct-crest"><i class="ic ic-download"></i></div>
-        <div class="install-text"><b>Install PoundFighter</b><span class="small">Opens in one tap, and can remind you to move during the day.</span></div>
-        <anvil-component type="Button" name="install_button" prop:text="Install" prop:role='["btn", "small", "gold"]'></anvil-component>
-        <anvil-component type="Button" name="hide_install_button" prop:text="Hide" prop:role='["icon-btn", "small", "btn-icon", "ic-x"]' prop:tooltip="Hide"></anvil-component>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Where are you?</h2></div>
-        <div class="seg" role="group" aria-label="Session length">
-          <anvil-component type="RepeatingPanel" name="lengths_panel" prop:item_template="PoundFighter.Items.LengthSeg" prop:role='["contents"]'></anvil-component>
-        </div>
-        <div class="positions">
-          <anvil-component type="RepeatingPanel" name="positions_panel" prop:item_template="PoundFighter.Items.PositionButton" prop:role='["contents"]'></anvil-component>
-        </div>
-        <div class="mic-row">
-          <button type="button" class="switch" role="switch" aria-label="Voice reps" anvil:name="mic_switch" anvil:on-dom:click="self.mic_click"><i></i></button>
-          <div class="mic-text">
-            <b><i class="ic ic-mic" anvil:name="mic_icon"></i><span anvil:dom-node="mic_title">Voice reps on</span></b>
-            <span class="small muted" anvil:dom-node="mic_hint">Grunt, clap or say “HUP!” on each rep. Screen stays awake.</span>
+    <div class="nd-pf-home">
+      <section class="nd-pf-hero" anvil:dom-node="hero" aria-labelledby="pf-title">
+        <div class="nd-pf-desk" anvil:dom-node="desk"><div class="nd-still nd-pf-still" anvil:dom-node="still" aria-hidden="true"></div></div>
+        <div class="nd-pf-say">
+          <p class="logo small">POUND<span class="gold-text">FIGHTER</span></p>
+          <h1 id="pf-title" anvil:dom-node="title">Something is hiding on your desk</h1>
+          <p class="nd-pf-lead" anvil:dom-node="lead"></p>
+          <div class="nd-pf-warm" anvil:name="warm_box">
+            <button type="button" class="nd-pf-squeeze" anvil:name="squeeze" anvil:on-dom:click="self.squeeze_click"><span>Squeeze!</span></button>
+            <span class="nd-pf-pips" role="img" anvil:dom-node="pips"></span>
+            <button type="button" class="link" anvil:name="voice" anvil:on-dom:click="self.voice_click"><i class="ic ic-mic"></i><span anvil:dom-node="voice_text">Or say “HUP!”</span></button>
           </div>
-          <anvil-component type="Button" name="test_button" prop:text="Test" prop:role='["link"]'></anvil-component>
-        </div>
-        <div class="lure-armed" anvil:name="lure_box"><i class="ic ic-magnet"></i><span><b anvil:dom-node="lure_name">Rare Lure</b> armed for your next fight</span></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head"><h2>Today's punch card</h2><span class="muted small" anvil:dom-node="punch_count">0/8</span></div>
-        <p class="muted small">Fight in a new hour of the day to earn a punch. Chests at 4 and 8. Little and often beats one big workout.</p>
-        <div class="punches">
-          <anvil-component type="RepeatingPanel" name="punch_panel" prop:item_template="PoundFighter.Items.PunchSlot" prop:role='["contents"]'></anvil-component>
+          <div class="nd-pf-btns" anvil:name="next_box">
+            <button type="button" class="btn primary big" anvil:name="next_button" anvil:on-dom:click="self.next_click"><span anvil:dom-node="next_text">Next fight</span></button>
+            <button type="button" class="btn big" anvil:name="where_button" anvil:on-dom:click="self.where_click">I'm somewhere else</button>
+          </div>
+          <p class="ui-sr" role="status" anvil:dom-node="said"></p>
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Daily quests</h2><span class="muted small">New ones tomorrow</span></div>
-        <div class="quests" role="list">
-          <anvil-component type="RepeatingPanel" name="quest_panel" prop:item_template="PoundFighter.Items.QuestRow" prop:role='["contents"]'></anvil-component>
-        </div>
-      </section>
+      <div class="nd-pf-wrap">
+        <section class="nd-pf-team" anvil:name="team_box"><anvil-component type="PoundFighter.Components.Boss" name="boss"></anvil-component><a class="btn" href="#team">Team page</a></section>
 
-      <section class="panel" anvil:name="sightings_box">
-        <div class="panel-head"><h2>Wild sightings</h2><span class="muted small">Not yet captured</span></div>
-        <div class="sightings">
-          <anvil-component type="RepeatingPanel" name="sight_panel" prop:item_template="PoundFighter.Items.Sighting" prop:role='["contents"]'></anvil-component>
-        </div>
-      </section>
+        <section class="nd-pf-sec nd-pf-where" anvil:dom-node="where">
+          <div>
+            <h2>Where are you?</h2>
+            <div class="positions">
+              <anvil-component type="RepeatingPanel" name="positions_panel" prop:item_template="PoundFighter.Items.PositionButton" prop:role='["contents"]'></anvil-component>
+            </div>
+          </div>
+          <div class="nd-pf-how">
+            <h2>How long?</h2>
+            <div class="seg" role="group" aria-label="Session length"><anvil-component type="RepeatingPanel" name="lengths_panel" prop:item_template="PoundFighter.Items.LengthSeg" prop:role='["contents"]'></anvil-component></div>
+            <h2>Your version</h2>
+            <div class="seg nd-pf-seg four" role="group" aria-label="Your version of the moves"><anvil-component type="RepeatingPanel" name="versions_panel" prop:item_template="PoundFighter.Items.Pick" prop:role='["contents"]'></anvil-component></div>
+            <p class="small muted">Same monsters, same pounds, same badges. You can switch in the middle of a fight.</p>
+            <div class="mic-row">
+              <button type="button" class="switch" role="switch" aria-label="Voice reps" anvil:name="mic_switch" anvil:on-dom:click="self.mic_click"><i></i></button>
+              <div class="mic-text">
+                <b><i class="ic ic-mic" anvil:name="mic_icon"></i><span anvil:dom-node="mic_title">Voice reps on</span></b>
+                <span class="small muted" anvil:dom-node="mic_hint"></span>
+              </div>
+              <anvil-component type="Button" name="test_button" prop:text="Test" prop:role='["link"]'></anvil-component>
+            </div>
+            <div class="lure-armed" anvil:name="lure_box"><i class="ic ic-magnet"></i><span><b anvil:dom-node="lure_name">Rare Lure</b> armed for your next fight</span></div>
+          </div>
+        </section>
 
-      <section class="panel ytf ytp" id="watch" aria-labelledby="ytp-h">
+        <nav class="nd-pf-sec nd-pf-ways" aria-label="Other ways to play">
+          <a href="#gaps"><i class="ic ic-calendar"></i><span><b>Between meetings</b><span anvil:dom-node="gap_text">Find the free minutes in your day</span></span></a>
+          <a href="#walk"><i class="ic ic-sun"></i><span><b>Lunch walk</b><span anvil:dom-node="walk_text">Monsters that only live outdoors</span></span></a>
+          <a href="#rest"><i class="ic ic-bed"></i><span><b>Rest day</b><span anvil:dom-node="rest_text">Counts, pays and keeps your streak</span></span></a>
+          <a href="#stickers"><i class="ic ic-printer"></i><span><b>Print your monsters</b><span>Stickers and cards from your collection</span></span></a>
+        </nav>
+
+        <section class="install-card nd-pf-install" anvil:name="install_card">
+          <div class="acct-crest"><i class="ic ic-download"></i></div>
+          <div class="install-text"><b>Install PoundFighter</b><span class="small">Opens in one tap, and can remind you to move during the day.</span></div>
+          <anvil-component type="Button" name="install_button" prop:text="Install" prop:role='["btn", "small", "gold"]'></anvil-component>
+          <anvil-component type="Button" name="hide_install_button" prop:text="Hide" prop:role='["icon-btn", "small", "btn-icon", "ic-x"]' prop:tooltip="Hide"></anvil-component>
+        </section>
+
+        <section class="nd-pf-sec nd-pf-today">
+          <div>
+            <div class="streak-box" anvil:name="streak_box">
+              <div class="streak-main">
+                <span class="streak-flame" aria-hidden="true"><i class="ic ic-flame"></i></span>
+                <div class="streak-text"><b anvil:dom-node="streak_title">Start a streak</b><span class="small muted" anvil:dom-node="streak_sub"></span></div>
+                <span class="shield-pips" role="img" anvil:dom-node="shield_pips"></span>
+              </div>
+              <div class="week-dots" role="list" aria-label="This week"><anvil-component type="RepeatingPanel" name="week_panel" prop:item_template="PoundFighter.Items.WeekDot" prop:role='["contents"]'></anvil-component></div>
+            </div>
+            <div class="panel-head nd-pf-gap-top"><h2>Today's punch card</h2><span class="muted small" anvil:dom-node="punch_count">0/8</span></div>
+            <p class="muted small">Move in a new hour of the day to earn a punch. Chests at 4 and 8. Little and often beats one big workout.</p>
+            <div class="punches"><anvil-component type="RepeatingPanel" name="punch_panel" prop:item_template="PoundFighter.Items.PunchSlot" prop:role='["contents"]'></anvil-component></div>
+          </div>
+          <div>
+            <div class="panel-head"><h2>Daily quests</h2><span class="muted small">New ones tomorrow</span></div>
+            <div class="quests" role="list"><anvil-component type="RepeatingPanel" name="quest_panel" prop:item_template="PoundFighter.Items.QuestRow" prop:role='["contents"]'></anvil-component></div>
+            <div anvil:name="sightings_box" class="nd-pf-gap-top">
+              <div class="panel-head"><h2>Wild sightings</h2><span class="muted small">Not yet captured</span></div>
+              <div class="sightings"><anvil-component type="RepeatingPanel" name="sight_panel" prop:item_template="PoundFighter.Items.Sighting" prop:role='["contents"]'></anvil-component></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="nd-pf-sec nd-pf-office">
+          <div class="nd-pf-four" aria-hidden="true" anvil:dom-node="bosses"></div>
+          <div><h2>Bring it to the office</h2>
+            <p>Four weeks, one monster a week, and the whole team wears it down together. Join with a nickname. Whoever organises it sees the team's total and nothing else.</p>
+            <div class="nd-pf-btns"><a class="btn" href="#office">How it works</a><a class="btn" href="#team">I have a code</a></div></div>
+        </section>
+      <section class="ytf ytp nd-pf-sec" id="watch" aria-labelledby="ytp-h">
         <style>
         .ytp .ytp-wrap { max-width: 1120px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 24px); }
         .ytp .ytp-head { text-align: center; max-width: 640px; margin: 0 auto clamp(20px, 3vw, 32px); }
@@ -113,6 +139,8 @@
           <p class="ytp-note">The videos load from YouTube when you press play.</p>
         </div>
       </section>
+        <p class="small muted nd-pf-health">Move in ways that feel fine. If you have pain, are pregnant or live with a health condition, ask your doctor or physio which moves suit you. PoundFighter is a game, not medical advice.</p>
+      </div>
     </div>
   </anvil-block>
 </anvil-form>

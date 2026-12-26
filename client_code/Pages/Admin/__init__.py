@@ -47,6 +47,11 @@ class Admin(AdminTemplate):
         self._filter = event.currentTarget.getAttribute("data-f")
         self._load()
 
+    @handle("sales_button", "click")
+    def sales_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
     @handle("refresh_button", "click")
     def refresh_button_click(self, **event_args):
         self._load()

@@ -21,9 +21,17 @@ PAGES = {
     "me": (None, "Me"),
     "fight": (None, "Fight!"),
     "summary": (None, "Results"),
+    "team": (None, "Team"),
+    "join": (None, "Join a team"),
+    "office": (None, "Office challenge"),
+    "organise": (None, "Organise"),
+    "gaps": (None, "Between meetings"),
+    "walk": (None, "Lunch walk"),
+    "rest": (None, "Rest day"),
+    "stickers": (None, "Print your monsters"),
     "admin": ("admin", "Feedback inbox"),
 }
-NAV = [("home", "Fight", "zap"), ("collection", "Collection", "grid"), ("shop", "Shop", "bag"), ("me", "Me", "user")]
+NAV = [("home", "Fight", "zap"), ("team", "Team", "users"), ("collection", "Collection", "grid"), ("shop", "Shop", "bag"), ("me", "Me", "user")]
 NO_CHROME = ("fight",)  # full-screen pages: no top bar, tab bar or footer
 APP_NAME = "PoundFighter"
 _r: dict = {"listening": False, "page": None, "name": ""}
@@ -49,6 +57,30 @@ def _form(name):
     if name == "admin":
         from .Pages.Admin import Admin
         return Admin
+    if name == "team":
+        from .Pages.Team import Team
+        return Team
+    if name == "join":
+        from .Pages.Join import Join
+        return Join
+    if name == "office":
+        from .Pages.Office import Office
+        return Office
+    if name == "organise":
+        from .Pages.Organise import Organise
+        return Organise
+    if name == "gaps":
+        from .Pages.Gaps import Gaps
+        return Gaps
+    if name == "walk":
+        from .Pages.Walk import Walk
+        return Walk
+    if name == "rest":
+        from .Pages.Rest import Rest
+        return Rest
+    if name == "stickers":
+        from .Pages.Stickers import Stickers
+        return Stickers
     from .Pages.Home import Home
     return Home
 
@@ -66,6 +98,11 @@ def href(name, *args):
 
 def current():
     return _r["name"]
+
+
+def page():
+    """The open page's Form (None before the first one)."""
+    return _r["page"]
 
 
 def show():

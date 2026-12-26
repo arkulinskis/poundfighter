@@ -8,9 +8,9 @@
 //   cards     trading cards of caught monsters, nine a page (Fighter Pack)
 //   poster    {team, link, week: {number, title, about, monster, name}}
 //   result    {team, weeks: [{number, name, monster, hits, won, shown}], people}
-import { MONSTERS, MONSTER_BY_ID, CORE_MONSTERS, RARITIES, RARITY_ORDER, HABITATS, tierFor } from './data.js';
-import { monsterSVG } from './monster-art.js';
-import { esc, fmtNum } from './ui.js';
+import { MONSTERS, MONSTER_BY_ID, CORE_MONSTERS, RARITIES, RARITY_ORDER, HABITATS, tierFor } from './data.js?v=5';
+import { monsterSVG } from './monster-art.js?v=5';
+import { esc, fmtNum } from './ui.js?v=5';
 
 const PAPER = { A4: [210, 297], Letter: [215.9, 279.4] };
 const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));

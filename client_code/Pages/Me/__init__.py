@@ -3,7 +3,7 @@ import anvil.js
 from anvil.js import window
 
 from ._anvil_designer import MeTemplate
-from ... import auth, pf, reminders, router, state
+from ... import auth, lifetime, pf, reminders, router, state
 
 
 def _hour(h):
@@ -41,6 +41,7 @@ class Me(MeTemplate):
             state.set_control_attr(box, "aria-label", name)
         self.dom_nodes["sens"].addEventListener("input", self._sens)
         self.dom_nodes["gap"].addEventListener("input", self._gap)
+        self.versions_panel.add_event_handler("x-pick", self._version)
         self.redraw()
 
     # ---------------------------------------------------------------- drawing
@@ -71,6 +72,10 @@ class Me(MeTemplate):
         self.dom_nodes["sens_label"].textContent = st["sensLabel"]
         self.dom_nodes["gap"].value = st["minGap"]
         self.dom_nodes["gap_label"].textContent = st["gapLabel"]
+        self.versions_panel.items = d["versions"]
+        self.pack_row.visible = lifetime.gate_on()
+        if lifetime.gate_on() and lifetime.unlocked():
+            self.dom_nodes["pack_text"].textContent = "Yours, for good. Thank you!"
         self.reset_row.visible = not me
         self.dom_nodes["version"].textContent = "PoundFighter v" + d["version"]
 
@@ -229,6 +234,16 @@ class Me(MeTemplate):
     def _gap(self, event):
         r = pf.act("minGap", self.dom_nodes["gap"].value, quiet=True)
         self.dom_nodes["gap_label"].textContent = r.get("label", "")
+
+    def _version(self, value, **event_args):
+        key = state.focus_key()
+        pf.act("version", value)
+        self.redraw()
+        state.refocus(self.versions_panel, key)
+
+    @handle("pack_button", "click")
+    def pack_button_click(self, **event_args):
+        lifetime.offer()
 
     @handle("feedback_button", "click")
     def feedback_button_click(self, **event_args):

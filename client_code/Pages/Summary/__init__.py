@@ -12,6 +12,7 @@ class Summary(SummaryTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self._data = pf.view("summary")
+        self.team_line.visible = False
         if not self._data:
             router.replace("home")
             window_go_home()
@@ -43,6 +44,13 @@ class Summary(SummaryTemplate):
         self.dom_nodes["punch_count"].textContent = "%d/%d" % (d["punchCount"], d["punchTotal"])
         self.save_box.visible = not state.me()
 
+    def team_hit(self, v):
+        """teams.hit() reports back: what this session added for the team (the player's own hits only)."""
+        added = int(v.get("added") or 0)
+        self.team_line.visible = True
+        self.dom_nodes["team_text"].textContent = ("%s for %s." % (state.plural(added, "hit"), v["name"]) if added
+                                                   else "%s already has your three hits for today." % v["name"])
+
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
         from ...Dialogs.Auth import Auth
@@ -57,7 +65,8 @@ class Summary(SummaryTemplate):
     @handle("again_button", "click")
     def again_button_click(self, **event_args):
         pf.engine().unlock()
-        router.go("fight", (self._data or {}).get("pos") or "sitting")
+        pos = (self._data or {}).get("pos") or "sitting"
+        router.go("home") if pos == "walk" else router.go("fight", pos)
 
 
 def window_go_home():

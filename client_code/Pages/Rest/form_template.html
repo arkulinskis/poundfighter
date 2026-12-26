@@ -1,0 +1,21 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head"><h1 anvil:dom-node="title">Take the day off</h1><p class="nd-pf-lead" anvil:dom-node="lead"></p></div>
+      <div anvil:name="ask_box">
+        <div class="nd-pf-rows">
+          <div class="nd-pf-opt"><span><b>Just rest</b><span class="muted">Nothing to do. Go and be horizontal.</span></span><anvil-component type="Button" name="rest_button" prop:text="Rest today" prop:role='["btn", "primary"]'></anvil-component></div>
+          <div class="nd-pf-opt"><span><b>One slow minute</b><span class="muted">Sixty seconds of slow breathing, if you feel like it.</span></span><anvil-component type="Button" name="breath_button" prop:text="Start" prop:role='["btn"]'></anvil-component></div>
+          <div class="nd-pf-opt"><span><b>A gentle stretch</b><span class="muted">Whatever feels stiff, as softly as you like.</span></span><anvil-component type="Button" name="stretch_button" prop:text="Done, resting now" prop:role='["btn"]'></anvil-component></div>
+        </div>
+        <p class="muted" anvil:dom-node="note"></p>
+      </div>
+      <div class="nd-pf-breath" anvil:name="breath_box"><div class="nd-pf-lung" aria-hidden="true"></div><p role="status" anvil:dom-node="breath">Breathe in</p><anvil-component type="Button" name="stop_button" prop:text="That was enough" prop:role='["btn"]'></anvil-component></div>
+      <div class="nd-pf-guest" anvil:name="done_box">
+        <div anvil:dom-node="guest" aria-hidden="true"></div>
+        <div><h2 anvil:dom-node="guest_name"></h2><p anvil:dom-node="reward"></p>
+          <div class="nd-pf-btns"><a class="btn" href="#home">Home</a><a class="btn" href="#collection/nook">The rest nook</a></div></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

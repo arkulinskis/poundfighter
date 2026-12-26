@@ -1,0 +1,67 @@
+<anvil-form layout="PoundFighter.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page nd-pf-page">
+      <div class="nd-pf-head"><h1 anvil:dom-node="name">Your team</h1><p class="muted" anvil:dom-node="people"></p></div>
+      <div anvil:name="none_box"><p>You don't run a team yet.</p><div class="nd-pf-btns"><a class="btn primary" href="#office">Start one</a></div></div>
+      <div anvil:name="team_box">
+        <anvil-component type="PoundFighter.Components.Boss" name="boss"></anvil-component>
+        <p class="small muted">This is everything you can see: totals, never people. They change only when at least 5 different people have added something.</p>
+
+        <section class="nd-pf-sec nd-pf-pay" anvil:name="pay_box">
+          <h2 anvil:dom-node="pay_title"></h2>
+          <p anvil:dom-node="pay_text"></p>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="pay_button" prop:text="Get the office kit" prop:role='["btn", "gold"]'></anvil-component></div>
+          <p class="small muted" anvil:dom-node="pay_note">Secure checkout by Stripe. One payment, no subscription.</p>
+        </section>
+
+        <section class="nd-pf-sec">
+          <h2>Invite</h2>
+          <p class="nd-pf-link" anvil:dom-node="link"></p>
+          <div class="nd-pf-btns"><anvil-component type="Button" name="copy_button" prop:text="Copy the link" prop:role='["btn", "primary"]'></anvil-component><anvil-component type="Button" name="code_button" prop:text="New link" prop:role='["btn"]'></anvil-component><a class="btn" anvil:name="join_link" href="#team">Join it myself</a></div>
+          <p class="small muted" anvil:dom-node="places"></p>
+        </section>
+
+        <div anvil:name="kit_box">
+          <section class="nd-pf-sec">
+            <h2>The four weeks</h2>
+            <div class="nd-pf-line"><label class="field nd-pf-short"><span>Start on</span><anvil-component type="DropDown" name="start_box"></anvil-component></label><anvil-component type="Button" name="start_button" prop:text="Set the date" prop:role='["btn"]'></anvil-component></div>
+            <ul class="nd-pf-rows" anvil:name="weeks_box"><anvil-component type="RepeatingPanel" name="weeks_panel" prop:item_template="PoundFighter.Items.WeekRow" prop:role='["contents"]'></anvil-component></ul>
+          </section>
+          <section class="nd-pf-sec">
+            <h2>Print</h2>
+            <p class="muted">A poster for each week is in the list above. The sticker sheet has twelve monsters for laptops and lunch boxes.</p>
+            <div class="nd-pf-line"><label class="field nd-pf-paper"><span>Paper</span><anvil-component type="DropDown" name="paper_box"></anvil-component></label><div class="nd-pf-btns"><anvil-component type="Button" name="stickers_button" prop:text="Sticker sheet" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="result_button" prop:text="Thank-you page" prop:role='["btn"]'></anvil-component></div></div>
+          </section>
+          <section class="nd-pf-sec">
+            <h2>Words to send</h2>
+            <p class="muted">Change them as you like. Please leave in that joining is up to everyone.</p>
+            <div class="nd-pf-rows"><anvil-component type="RepeatingPanel" name="texts_panel" prop:item_template="PoundFighter.Items.CopyRow" prop:role='["contents"]'></anvil-component></div>
+          </section>
+          <section class="nd-pf-sec">
+            <h2>Slack or Microsoft Teams</h2>
+            <p>PoundFighter posts only when you, or someone in the team, press a button. It reads nothing in your chat.</p>
+            <div anvil:name="hook_off">
+              <ol class="nd-pf-steps small">
+                <li><b>Slack:</b> create an app at api.slack.com/apps, switch on Incoming Webhooks, add one to your channel and copy its address.</li>
+                <li><b>Teams:</b> in the channel, open Workflows, choose the template that posts to a channel when a webhook request arrives, and copy its address.</li>
+              </ol>
+              <label class="field"><span>Address (it stays on our server and is never shown again)</span><anvil-component type="TextBox" name="hook_box" prop:placeholder="https://"></anvil-component></label>
+              <div class="nd-pf-btns"><anvil-component type="Button" name="hook_button" prop:text="Connect" prop:role='["btn"]'></anvil-component></div>
+            </div>
+            <div anvil:name="hook_on">
+              <p><b anvil:dom-node="hook_name"></b></p>
+              <div class="nd-pf-btns"><anvil-component type="Button" name="hello_button" prop:text="Post the invitation" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="week_button" prop:text="Post this week's monster" prop:role='["btn"]'></anvil-component><anvil-component type="Button" name="total_button" prop:text="Post the team total" prop:role='["btn"]'></anvil-component></div>
+              <div class="set-row"><span><b>Members may announce breaks</b><span class="small muted">At most one every 15 minutes, 12 messages a day.</span></span><button type="button" class="switch" role="switch" aria-label="Members may announce breaks" anvil:name="guests_switch" anvil:on-dom:click="self.guests_click"><i></i></button></div>
+              <div class="nd-pf-btns"><anvil-component type="Button" name="unhook_button" prop:text="Disconnect" prop:role='["btn", "danger"]'></anvil-component></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="nd-pf-sec" anvil:name="names_box"><h2>Nicknames on show</h2><p class="muted">If one is rude, hide it. The person stays in the team and is not told off.</p><ul class="nd-pf-names"><anvil-component type="RepeatingPanel" name="names_panel" prop:item_template="PoundFighter.Items.NameTag" prop:role='["contents"]'></anvil-component></ul></section>
+        <section class="nd-pf-sec"><h2>Team settings</h2>
+          <div class="nd-pf-line"><label class="field nd-pf-short"><span>Team name</span><anvil-component type="TextBox" name="name_box" prop:placeholder=""></anvil-component></label><anvil-component type="Button" name="name_button" prop:text="Rename" prop:role='["btn"]'></anvil-component></div>
+          <div class="nd-pf-btns"><a class="btn" href="#team">Team page</a><anvil-component type="Button" name="close_button" prop:text="Close the team" prop:role='["btn", "danger"]'></anvil-component></div></section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

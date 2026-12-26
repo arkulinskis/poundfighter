@@ -11,8 +11,8 @@ class WeekDot(WeekDotTemplate):
         super().__init__(**properties)
         i = self.item
         cell = self.dom_nodes["cell"]
-        cell.className = "wday" + "".join(" " + k for k in ("on", "shield", "rest", "today", "future") if i.get(k))
+        cell.className = "wday" + "".join(" " + k for k in ("on", "slept", "shield", "rest", "today", "future") if i.get(k))
         cell.setAttribute("title", i["title"])
         cell.setAttribute("aria-label", i["title"])
-        self.icon.classes.update({"ic-check": not i["shield"], "ic-shield": bool(i["shield"])})
+        self.icon.classes.update({"ic-check": not i["shield"] and not i.get("slept"), "ic-shield": bool(i["shield"]) and not i.get("slept"), "ic-bed": bool(i.get("slept"))})
         self.dom_nodes["label"].textContent = i["label"]

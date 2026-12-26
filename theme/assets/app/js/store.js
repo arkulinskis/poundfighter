@@ -1,8 +1,8 @@
 // Player progress, saved in this browser's localStorage (and synced to the
 // player's account when they are signed in, see online.js).
 
-import { MONSTERS, CORE_MONSTERS, MONSTER_BY_ID, CORE_HABITATS, RANKS, QUEST_TEMPLATES, BADGES, STREAK, REST, tierFor } from './data.js';
-import { seeded } from './monster-art.js';
+import { MONSTERS, CORE_MONSTERS, MONSTER_BY_ID, CORE_HABITATS, RANKS, QUEST_TEMPLATES, BADGES, STREAK, REST, tierFor } from './data.js?v=5';
+import { seeded } from './monster-art.js?v=5';
 
 const KEY = 'poundfighter.v2';
 const DEVICE_KEY = 'poundfighter.device';

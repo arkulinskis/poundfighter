@@ -207,3 +207,22 @@
 .nd-pf-line > .nd-pf-seg { flex: 0 1 420px; min-width: min(100%, 300px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nd-pf-two .nd-pf-line .field { flex: 1 1 110px; }
 @media (max-width: 560px) { .nd-pf-boss { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } .nd-pf-boss-text p { font-size: 15px; } }
+
+/* ---------- Shop and Me: open sections, two columns on a computer ---------- */
+.nd-pf-open .panel:not(.gold-panel) { background: none; border: 0; padding: 0; border-radius: 0; }
+.nd-pf-open .shop-item { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 0; }
+.nd-pf-open .stat { background: none; border: 0; padding: 4px; }
+.nd-pf-open .badge { background: none; padding: 6px 0; }
+.ui .arena-tile { background-origin: border-box; }
+@media (min-width: 860px) {
+  .page.nd-pf-open { display: block; columns: 2; column-gap: 72px; }
+  .nd-pf-open .page-head { column-span: all; margin-bottom: 28px; }
+  .nd-pf-open .panel, .nd-pf-open .stats { break-inside: avoid; margin-bottom: 40px; }
+  .nd-pf-open .settings { break-inside: auto; } .nd-pf-open .set-row, .nd-pf-open .set-col { break-inside: avoid; }
+}
+/* the payment dialogs from the kit, in this app's buttons and fields */
+.anvil-role-btn.anvil-role-btn-primary > button { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; box-shadow: 0 4px 0 var(--gold-shadow); }  /* design-ok: hard-offset-shadow */
+.lifetime-offer .anvil-role-stat-num { font: 400 34px/1.1 var(--display); color: var(--gold-mid); }
+.lifetime-offer .ui-stack, .anvil-modal-content .ui-stack { display: grid; gap: 12px; } .anvil-modal-content .ui-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.anvil-modal-content .anvil-role-fine-print { color: var(--muted); font-size: 14px; }
+.anvil-modal-content input.form-control, .anvil-modal-content input[type=text] { background: var(--bg); color: var(--ink); border: 1px solid #8a6f62; border-radius: 12px; min-height: 44px; }

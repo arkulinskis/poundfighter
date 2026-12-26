@@ -8,7 +8,7 @@ description: Context, workflow and recipes for PoundFighter (poundfighter.com, f
 **What it is:** micro workouts for the workday turned into a monster-collecting game. Pick where you are (in bed, at
 your desk, standing) and a session (1, 3 or 5 fights); each fight is one exercise against a hidden monster; every rep
 damages it and uncovers its portrait. **Voice reps**: the mic learns the room's noise and counts a rep on each loud
-peak (grunt, clap, "HUP!"); the screen stays awake; no mic -> tap or space. 36 monsters in 3 habitats and 4 rarities,
+peak (grunt, clap, "HUP!"); the screen stays awake; no mic -> tap or space. 48 monsters in 5 habitats (36 in the first 3) and 4 rarities,
 duplicates level cards (Bronze/Silver/Gold). Pounds (£) with combos, shop (Lures, Arenas), XP and ranks, daily punch
 card (one punch per clock hour), quests, streaks, badges. Optional accounts with progress sync (merged, never
 overwritten), an admin feedback inbox (new feedback goes to Prepsto), push "move reminders" during chosen hours,
@@ -129,3 +129,14 @@ notifications): `python -I build.py poundfighter && python -I install.py poundfi
 theme/assets/legal-kit.js, client_code/legal.py, server_code/legal_server.py, the head_html tag), then
 `python tools/assets.py`, commit and push here. Sign-up keeps the consent tick (Dialogs/Auth). Feedback = Prepsto only
 ("Submit feedback").
+
+## Version 5 (New Dawn)
+
+- **First screen:** the 3D desk (`theme/assets/pf-nd.js`, `window.PFDesk`, on the kit's `nd-stage.js`). Five squeezes by button, space bar, click or "HUP!" uncover the day's monster (`warmHit` in pf.js); then it is the player's own office, asleep on a rest day.
+- **Versions:** every move as shown, seated, standing or low impact (`js/moves.js`), with a moving figure (`js/figure.js`; wrists stay in line with the forearm, `checkWrists`). Same rewards for all.
+- **Places:** `calm` = shared office (`hush`: no sound, no mic). `walk` and `rest` are not on Home's list (`extra`).
+- **Pages:** #gaps (`js/gaps.js`, browser only), #walk (own word, never location), #rest, #stickers (`js/sheets.js`: A4 and Letter through `#pf-print`), #team, #join/CODE, #office, #organise/ID.
+- **Teams:** `server_code/Teams.py`, tables teams, team_members, team_breaks. Its docstring is the privacy promise: totals change only when 5 people besides the organiser are waiting. Never add a view that sends one person's figures. `client_code/teams.py` is the page side.
+- **Money:** one-time only, `server_code/lifetime_config.py`: PRICE (Fighter Pack) and OFFICE_PRICE (one challenge). Free until the App Secret `stripe_secret_key` exists.
+- **CSS:** new pages in `theme/assets/pf-new.css` (nd-pf-*, pfn-*, pfs-*). Modules import each other with `?v=5`: raise the number in every import when engine files change together.
+- **Tests:** `tools/ui/gaps_test.mjs`, `tools/testing/test_server.py` (teams, privacy, webhook against a stand-in), `tools/ui/smoke.js`.

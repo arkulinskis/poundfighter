@@ -11,6 +11,7 @@
             <h2>What others see</h2>
             <ul class="nd-pf-ticks">
               <li>One number for the whole team, and only once at least 5 people have added to it.</li>
+              <li>Roughly how many people joined, in steps of five.</li>
               <li>Your nickname, if you switch that on.</li>
             </ul>
           </div>
@@ -22,6 +23,7 @@
             </ul>
           </div>
         </div>
+        <p class="muted">What our server keeps: your hits until 5 people have some, then only the sum, and how many you added on the last day you played, for the limit of 3 a day. One thing we can't prevent: somebody joining several times under made-up nicknames. If you don't trust the group, play alone.</p>
         <p class="muted">Joining is your choice, and you can leave with one click. There is no ranking.</p>
         <label class="field nd-pf-short"><span>Nickname (2 to 20 letters, not your email)</span><anvil-component type="TextBox" name="nick_box" prop:placeholder="Stapler Steve"></anvil-component></label>
         <div class="set-row"><span><b>Show my nickname to the team</b><span class="small muted">You can change this at any time.</span></span><button type="button" class="switch" role="switch" aria-label="Show my nickname to the team" anvil:name="show_switch" anvil:on-dom:click="self.show_click"><i></i></button></div>

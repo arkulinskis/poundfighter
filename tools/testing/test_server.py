@@ -404,4 +404,22 @@ as_user(ana)
 assert call("org_close", tid)["ok"] and call("org_close", other["id"])["ok"]
 assert not T.team_members.search() and not T.team_breaks.search() and not T.teams.search()
 
+# a call the database has undone is run again; any other database error is passed on at once
+TE = M["Teams"].tables.TableError
+tries = []
+def clash(message, times):
+    def fn():
+        tries.append(1)
+        if len(tries) <= times:
+            raise TE(message)
+        return "saved"
+    return M["Teams"]._transaction(fn)
+assert clash("ERROR: current transaction is aborted, commands ignored", 2)() == "saved" and len(tries) == 3
+tries.clear()
+try:
+    clash("no such column", 1)()
+    raise SystemExit("another error must not be retried")
+except TE:
+    assert len(tries) == 1
+
 print("ALL OK")

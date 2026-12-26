@@ -11,7 +11,7 @@ The promise on the join page is kept here, not in the browser:
     taking it out would show exactly how much it was.
   * Nicknames are only sent for people who switched "show my nickname" on, never together with a figure.
   * What is sent about who joined a break is only what each person chose for that break; breaks are deleted after a day.
-  Limit, said openly in the app's texts and notes: an organiser who joins again under made-up nicknames could still get
+  Limit, said openly on the join page: an organiser who joins again under made-up nicknames could still get
   round any threshold. No tool can rule that out.
 
 People need no account to join: the browser keeps a random key, the table only its hash. Someone signed in is also
@@ -24,6 +24,7 @@ page: there are no background jobs.
     teams.plan       {start: Monday or None, guests: may members start a break}
 """
 import datetime as dt
+import functools
 import hashlib
 import http.client
 import ipaddress
@@ -31,6 +32,7 @@ import json
 import re
 import secrets
 import socket
+import time
 from typing import Any
 from urllib.parse import urlparse
 
@@ -60,6 +62,24 @@ BOSSES = [
   ('reply-all-hydra', 'Reply-All Hydra', 'Out for lunch', 'Fresh air if you can, a window if you cannot. Both bring outdoor monsters home.'),
   ('the-deadline', 'The Deadline', 'Move and rest', 'Rest days count too. Finish the way you would like to carry on.'),
 ]
+
+
+def _transaction(fn):
+  """tables.in_transaction, which already tries again when two people write at once, plus the one clash it lets through:
+  "current transaction is aborted". The database has undone the whole call by then, so running it again is safe."""
+  inner = tables.in_transaction(fn)
+
+  @functools.wraps(fn)
+  def run(*args, **kwargs):
+    for pause in (0.2, 0.7):
+      try:
+        return inner(*args, **kwargs)
+      except tables.TableError as e:
+        if 'transaction is aborted' not in str(e):
+          raise
+        time.sleep(pause)
+    return inner(*args, **kwargs)
+  return run
 
 
 def _now():
@@ -243,7 +263,7 @@ def team_peek(code):
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def team_join(code, nick, show, key):
   team = _team_by_code(code)
   if team is None:
@@ -273,7 +293,7 @@ def _me(m):
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def my_team(key):
   m = _member(key)
   if m is None or m['team'] is None:
@@ -285,7 +305,7 @@ def my_team(key):
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def team_me(key, nick, show):
   m = _member(key)
   if m is None:
@@ -298,7 +318,7 @@ def team_me(key, nick, show):
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def team_leave(key):
   m = _member(key)
   if m is not None:
@@ -320,7 +340,7 @@ def _remove(m):
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def team_hit(key, hits):
   """A finished fight, walk or rest day. The reply is the caller's own view: nobody else's figures."""
   m = _member(key)
@@ -385,7 +405,7 @@ def office_price():
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def team_create(name, tz):
   user = anvil.users.get_user()
   name = _clean(name, 40)
@@ -409,7 +429,7 @@ def org_teams():
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_team(ref):
   team = _own(ref)
   st, n = _tick(team)
@@ -417,7 +437,7 @@ def org_team(ref):
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_save(ref, changes):
   """name, start (a Monday, or '' for no plan), guests (may members start a break), tz."""
   team = _own(ref)
@@ -452,7 +472,7 @@ def org_save(ref, changes):
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_hide_name(ref, nick):
   """Take a shown nickname off the team page (it was rude, say). The person stays in and can pick another."""
   team = _own(ref)
@@ -463,7 +483,7 @@ def org_hide_name(ref, nick):
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_new_code(ref):
   team = _own(ref)
   code = ''
@@ -475,7 +495,7 @@ def org_new_code(ref):
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_close(ref):
   """Close the team for good: members, waiting hits, breaks and the channel address go with it."""
   team = _own(ref)
@@ -647,7 +667,7 @@ def _payload(kind, title, text, link, button):
     'actions': [{'type': 'Action.OpenUrl', 'title': button, 'url': link}]}}]}
 
 
-@tables.in_transaction
+@_transaction
 def _reserve(team, member):
   """Count a post before it goes out, so two clicks at once can't get past the limits."""
   now = _now()
@@ -689,7 +709,7 @@ def _send(team, title, text, button='Join in', member=False):
 
 
 @anvil.server.callable(require_user=True)
-@tables.in_transaction
+@_transaction
 def org_hook(ref, url):
   """Save the channel's secret address ('' forgets it). It is never sent back to any browser."""
   team = _own(ref)
@@ -727,7 +747,7 @@ def org_post(ref, what):
   return _fail('Unknown message.')
 
 
-@tables.in_transaction
+@_transaction
 def _state(team):
   return _tick(team)
 
@@ -748,7 +768,7 @@ def _breaks(team, m):
   return out[:3]
 
 
-@tables.in_transaction
+@_transaction
 def _open_break(team, m, named):
   for b in list(app_tables.team_breaks.search(team=team)):
     if _now() - b['started'] > dt.timedelta(days=1):
@@ -779,13 +799,13 @@ def break_start(key, named, post):
   return v
 
 
-@tables.in_transaction
+@_transaction
 def _again(m):
   return _me(m)
 
 
 @anvil.server.callable
-@tables.in_transaction
+@_transaction
 def break_join(key, ref, how):
   """how: 'name' (show my nickname), 'quiet' (join without a name) or 'out' (not joining after all)."""
   m = _member(key)
